@@ -3,6 +3,9 @@ name: Build debug APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
 
@@ -30,6 +33,17 @@ jobs:
         with:
           name: HeliBoard-debug
           path: app/build/outputs/apk/debug/*-debug*.apk
+
+      # Also attach the APK to a fixed "test-build" release so it can be
+      # downloaded straight from the Releases page (artifacts need the
+      # Actions UI and expire; a release asset is one tap on mobile).
+      - name: Publish APK to test-build release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-build
+          name: Test build
+          body: Latest debug APK built from main (installs side-by-side with the original app as "FrostKeys debug").
+          files: app/build/outputs/apk/debug/*-debug*.apk
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4
