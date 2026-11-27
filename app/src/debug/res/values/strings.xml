@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: GPL-3.0-only
+-->
 <resources>
-    <!-- Debug builds install side-by-side with the release app (applicationIdSuffix .debug);
-         a distinct name keeps the two apart in the launcher and the keyboard picker. -->
-    <string name="english_ime_name" translatable="false">FrostKeys Test</string>
+    <string name="english_ime_name" translatable="false">FrostKeys debug</string>
+    <string name="spell_checker_service_name" translatable="false">FrostKeys debug Spell Checker</string>
+    <string name="ime_settings" translatable="false">FrostKeys debug Settings</string>
+
 </resources>
