@@ -84,14 +84,16 @@ object Defaults {
     @JvmField
     val PREF_SPLIT_SPACER_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
     @JvmField
-    val PREF_KEYBOARD_HEIGHT_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
+    // slightly more compact than stock, closer to Samsung's keyboard height
+    val PREF_KEYBOARD_HEIGHT_SCALE = arrayOf(0.92f, 0.92f, 0.92f, 0.92f)
     @JvmField
     val PREF_BOTTOM_ROW_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
     @JvmField
     // DEFAULT_SIZE_SCALE for portrait, 0 for landscape (normal and folded)
     val PREF_BOTTOM_PADDING_SCALE = arrayOf(DEFAULT_SIZE_SCALE, 0f, DEFAULT_SIZE_SCALE, 0f)
     @JvmField
-    val PREF_SIDE_PADDING_SCALE = Array(8) { 0f }
+    // a little side padding by default, so the keyboard sits slightly narrower (Samsung-like)
+    val PREF_SIDE_PADDING_SCALE = Array(8) { 0.3f }
     const val PREF_KEYBOARD_CORNER_RADIUS = 12
     const val PREF_FONT_SCALE = DEFAULT_SIZE_SCALE
     const val PREF_EMOJI_FONT_SCALE = DEFAULT_SIZE_SCALE

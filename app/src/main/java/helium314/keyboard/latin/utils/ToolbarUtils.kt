@@ -178,6 +178,22 @@ fun upgradeToolbarPrefs(prefs: SharedPreferences) {
     upgradeToolbarPref(prefs, Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
 }
 
+private const val FORK_TOOLBAR_DEFAULTS_APPLIED = "frostkeys_fixed_toolbar_v1"
+
+/**
+ * One-time migration for this fork: existing installs keep their previously stored
+ * toolbar preferences, so changing the defaults alone never shows the fixed
+ * Samsung-style toolbar there. Write it once; user changes after that are kept.
+ */
+fun applyForkToolbarDefaults(prefs: SharedPreferences) {
+    if (prefs.getBoolean(FORK_TOOLBAR_DEFAULTS_APPLIED, false)) return
+    prefs.edit {
+        putString(Settings.PREF_TOOLBAR_MODE, ToolbarMode.TOOLBAR_KEYS.name)
+        putString(Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
+        putBoolean(FORK_TOOLBAR_DEFAULTS_APPLIED, true)
+    }
+}
+
 private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: String) {
     if (!prefs.contains(pref)) return
     val list = prefs.getString(pref, default)!!.split(Separators.ENTRY).toMutableList()

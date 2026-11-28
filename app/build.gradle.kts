@@ -62,6 +62,19 @@ android {
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
 
+    // Fixed signing key for debug builds so every new build can be installed
+    // over the previous one (the default debug key changes on every CI runner).
+    // This is a throwaway test key for this fork only, not a release key.
+    signingConfigs {
+        create("frostkeys") {
+            storeFile = rootProject.file("keystore/frostkeys-debug.p12")
+            storePassword = "frostkeys"
+            keyAlias = "frostkeys"
+            keyPassword = "frostkeys"
+            storeType = "PKCS12"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -80,6 +93,7 @@ android {
             // and for better performance in case users want to install a debug APK
             isMinifyEnabled = false
             isJniDebuggable = false
+            signingConfig = signingConfigs.getByName("frostkeys")
             applicationIdSuffix = ".debug"
             manifestPlaceholders["stickerProviderAuthority"] = "${defaultConfig.applicationId}.debug.stickercontentprovider"
         }
@@ -91,7 +105,7 @@ android {
             isDebuggable = true
             isMinifyEnabled = false
             isJniDebuggable = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("frostkeys")
             applicationIdSuffix = ".debug"
             manifestPlaceholders["stickerProviderAuthority"] = "${defaultConfig.applicationId}.debug.stickercontentprovider"
         }
