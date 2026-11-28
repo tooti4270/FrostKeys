@@ -160,8 +160,14 @@ val defaultToolbarPref by lazy {
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }
 
-val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
-    it.name + Separators.KV + false
+// Samsung-style fixed toolbar: clipboard, emoji, cursor arrows and settings pinned by default
+// (the persistent VOICE key is always shown next to them)
+val defaultPinnedToolbarPref by lazy {
+    val pinnedByDefault = listOf(CLIPBOARD, EMOJI, LEFT, RIGHT, SETTINGS)
+    val pinned = pinnedByDefault.joinToString(Separators.ENTRY) { it.name + Separators.KV + true }
+    val others = entries.filterNot { it in pinnedByDefault || it == CLOSE_HISTORY }
+        .joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
+    pinned + Separators.ENTRY + others
 }
 
 val defaultPersistentToolbarKey = VOICE.name

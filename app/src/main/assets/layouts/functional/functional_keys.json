@@ -16,11 +16,11 @@
       "email":    { "label": "@", "groupId": 1, "type": "function" },
       "uri":      { "label": "/", "groupId": 1, "type": "function" }
     },
+    { "label": "space" },
+    { "label": "period", "labelFlags": 1073741824 },
     { "$": "keyboard_state_selector",
       "alphabet": { "label": "language_switch" },
       "symbols":  { "label": "language_switch" } },
-    { "label": "space" },
-    { "label": "period", "labelFlags": 1073741824 },
     { "label": "action", "width": 0.15 }
   ]
 ]
