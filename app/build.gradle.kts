@@ -73,7 +73,6 @@ android {
             keyPassword = "frostkeys"
             storeType = "PKCS12"
         }
-    }
         create("parwani") {
             storeFile = rootProject.file("keystore/persiankb.p12")
             storePassword = "persiankb"
@@ -81,6 +80,7 @@ android {
             keyPassword = "persiankb"
             storeType = "PKCS12"
         }
+    }
 
     buildTypes {
         release {
