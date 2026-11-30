@@ -160,14 +160,8 @@ val defaultToolbarPref by lazy {
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }
 
-// Samsung-style fixed toolbar: clipboard, emoji, cursor arrows and settings pinned by default
-// (the persistent VOICE key is always shown next to them)
-val defaultPinnedToolbarPref by lazy {
-    val pinnedByDefault = listOf(CLIPBOARD, EMOJI, LEFT, RIGHT, SETTINGS)
-    val pinned = pinnedByDefault.joinToString(Separators.ENTRY) { it.name + Separators.KV + true }
-    val others = entries.filterNot { it in pinnedByDefault || it == CLOSE_HISTORY }
-        .joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
-    pinned + Separators.ENTRY + others
+val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
+    it.name + Separators.KV + false
 }
 
 val defaultPersistentToolbarKey = VOICE.name
@@ -176,22 +170,6 @@ val defaultPersistentToolbarKey = VOICE.name
 fun upgradeToolbarPrefs(prefs: SharedPreferences) {
     upgradeToolbarPref(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)
     upgradeToolbarPref(prefs, Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
-}
-
-private const val FORK_TOOLBAR_DEFAULTS_APPLIED = "frostkeys_fixed_toolbar_v1"
-
-/**
- * One-time migration for this fork: existing installs keep their previously stored
- * toolbar preferences, so changing the defaults alone never shows the fixed
- * Samsung-style toolbar there. Write it once; user changes after that are kept.
- */
-fun applyForkToolbarDefaults(prefs: SharedPreferences) {
-    if (prefs.getBoolean(FORK_TOOLBAR_DEFAULTS_APPLIED, false)) return
-    prefs.edit {
-        putString(Settings.PREF_TOOLBAR_MODE, ToolbarMode.TOOLBAR_KEYS.name)
-        putString(Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
-        putBoolean(FORK_TOOLBAR_DEFAULTS_APPLIED, true)
-    }
 }
 
 private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: String) {

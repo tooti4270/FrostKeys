@@ -35,8 +35,7 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
     var localizedNumberKeys: List<String>? = null
         private set
     val hasZwnjKey = when (locale.language) { // todo: move to the info file
-        // fa removed: Samsung-style layout has no separate ZWNJ key (it's in the period popups)
-        "ne", "kn", "te" -> true
+        "fa", "ne", "kn", "te" -> true
         else -> false
     }
     val labelFlags = when (locale.language) { // todo: move to the info file
