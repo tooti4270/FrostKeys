@@ -42,7 +42,7 @@ jobs:
         with:
           tag_name: test-build
           name: Test build
-          body: Latest debug APK built from main (installs side-by-side with the original app as "FrostKeys debug").
+          body: Latest Parwani debug APK built from main (installs side-by-side as "Parwani debug").
           files: app/build/outputs/apk/debug/*-debug*.apk
 
       - name: Archive reports for failed job

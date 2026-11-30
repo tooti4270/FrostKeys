@@ -95,10 +95,10 @@
     <string name="enable_clipboard_history">فعال‌کردن تاریخچهٔ تخته‌گیره</string>
     <string name="select_input_method">"انتخاب روش ورودی"</string>
     <string name="settings_category_clipboard_history">تاریخچهٔ تخته‌گیره</string>
-    <string name="spell_checker_service_name">غلط‌یاب املایی FrostKeys</string>
-    <string name="android_spell_checker_settings">تنظیمات غلط‌یاب املایی FrostKeys</string>
+    <string name="spell_checker_service_name">غلط‌یاب املایی Parwani</string>
+    <string name="android_spell_checker_settings">تنظیمات غلط‌یاب املایی Parwani</string>
     <string name="show_emoji_key">دکمهٔ شکلک</string>
-    <string name="ime_settings">تنظیمات FrostKeys</string>
+    <string name="ime_settings">تنظیمات Parwani</string>
     <string name="settings_category_additional_keys">کلیدهای افزوده</string>
     <string name="settings_category_experimental">آزمایشی</string>
     <string name="settings_category_miscellaneous">متفرقه</string>
@@ -165,7 +165,7 @@
     <string name="language_switch_key_switch_both">تغییر هر دو</string>
     <string name="language_switch_key_behavior">رفتار کلید تغییر زبان</string>
     <string name="contacts_permission_disclosure_title">اطلاع‌رسانی درباره مخاطبین</string>
-    <string name="contacts_permission_disclosure_message">FrostKeys فقط برای پیشنهاد نام مخاطبین هنگام تایپ، به مخاطبین دستگاه شما دسترسی دارد.\n\nاطلاعات مخاطبین شما کاملاً خصوصی می‌ماند و به‌صورت محلی روی دستگاهتان ذخیره می‌شود. این اطلاعات هرگز بارگذاری نمی‌شود و با هیچ شخص ثالثی به اشتراک گذاشته نمی‌شود.</string>
+    <string name="contacts_permission_disclosure_message">Parwani فقط برای پیشنهاد نام مخاطبین هنگام تایپ، به مخاطبین دستگاه شما دسترسی دارد.\n\nاطلاعات مخاطبین شما کاملاً خصوصی می‌ماند و به‌صورت محلی روی دستگاهتان ذخیره می‌شود. این اطلاعات هرگز بارگذاری نمی‌شود و با هیچ شخص ثالثی به اشتراک گذاشته نمی‌شود.</string>
     <string name="use_apps_dict">جستجوی نام برنامه‌ها</string>
     <string name="use_apps_dict_summary">استفاده از نام برنامه‌های نصب‌شده برای پیشنهاد و تصحیح</string>
     <string name="disable_personalized_dicts_message">هشدار: غیرفعال‌کردن این تنظیم، داده‌های یادگرفته‌شده را پاک می‌کند</string>
@@ -227,19 +227,19 @@
     <string name="load_gesture_library_button_delete">حذف کتابخانه</string>
     <string name="gesture_not_loaded_summary">کتابخانه اختصاصی لازم است. برای راه‌اندازی بزنید.</string>
     <string name="gesture_guide_title">راه‌اندازی تایپ اشاره‌ای</string>
-    <string name="gesture_guide_desc">FrostKeys کاملاً آفلاین می‌ماند و به حریم خصوصی شما احترام می‌گذارد. به دلیل محدودیت‌های مجوز، کتابخانه تایپ اشاره‌ای (سوایپ) نمی‌تواند به‌صورت پیش‌فرض همراه برنامه متن‌باز ارائه شود. باید آن را به‌صورت دستی دانلود و وارد کنید.</string>
+    <string name="gesture_guide_desc">Parwani کاملاً آفلاین می‌ماند و به حریم خصوصی شما احترام می‌گذارد. به دلیل محدودیت‌های مجوز، کتابخانه تایپ اشاره‌ای (سوایپ) نمی‌تواند به‌صورت پیش‌فرض همراه برنامه متن‌باز ارائه شود. باید آن را به‌صورت دستی دانلود و وارد کنید.</string>
     <string name="gesture_guide_step1">۱. برای دانلود کتابخانه اشاره مخصوص معماری دستگاهتان (%s) از مخزن OpenBoard، روی دکمه زیر کلیک کنید.</string>
-    <string name="gesture_guide_step2">۲. روی دکمه واردکردن کلیک کنید و فایل دانلودشده را انتخاب کنید تا تایپ سوایپی فعال شود. FrostKeys به‌صورت خودکار راه‌اندازی مجدد می‌شود.</string>
+    <string name="gesture_guide_step2">۲. روی دکمه واردکردن کلیک کنید و فایل دانلودشده را انتخاب کنید تا تایپ سوایپی فعال شود. Parwani به‌صورت خودکار راه‌اندازی مجدد می‌شود.</string>
     <string name="gesture_guide_download_btn">دانلود کتابخانه اشاره (GitHub)</string>
     <string name="gesture_guide_import_btn">انتخاب و واردکردن فایل کتابخانه</string>
     <string name="cloud_intro_desc">قابلیت‌های هوشمند متصل به اینترنت را فعال کنید. کلیدهای API شما به‌صورت امن روی دستگاهتان ذخیره می‌شوند و هرگز به اشتراک گذاشته نمی‌شوند.\n\nبرای ساخت کلید API جمینای:\n۱. روی دکمه زیر کلیک کنید تا Google AI Studio (aistudio.google.com) باز شود.\n۲. با حساب Google خود وارد شوید.\n۳. روی دکمه برجسته \'Create API Key\' (یا \'Get API Key\') در بالا سمت چپ کلیک کنید.\n۴. \'Create API Key in new project\' را انتخاب کنید، یا یک پروژه موجود را برگزینید.\n۵. صبر کنید تا کلید ساخته شود، سپس روی \'Copy\' کلیک کنید (با AIzaSy... شروع می‌شود).\n۶. کلید کپی‌شده را در فیلد کلید API جمینای در زیر بچسبانید.</string>
     <string name="gemini_get_key_btn">دریافت کلید API جمینای 🔑</string>
     <string name="klipy_get_key_btn">دریافت کلید API Klipy 🔑</string>
     <string name="dict_guide_title">پیشنهاد واژه آفلاین</string>
-    <string name="dict_guide_desc">FrostKeys از فایل‌های واژه‌نامه آفلاین برای پیشنهاد واژه هنگام تایپ استفاده می‌کند.\n\nبرای دانلود یک واژه‌نامه (یا واژه‌نامه ایموجی):\n۱. روی دکمه زیر کلیک کنید تا صفحه واژه‌نامه در Codeberg باز شود.\n۲. پوشه مربوطه را باز کنید: \'dictionaries\' برای زبان‌های استاندارد، یا \'emoji_cldr_signal_dictionaries\' برای ایموجی‌ها.\n۳. فایل واژه‌نامه زبان خود را پیدا و انتخاب کنید.\n۴. روی دکمه دانلود کوچک (نماد کوچک در سمت راست) کلیک کنید یا روی دکمه \'View raw\' / \'Raw\' کلیک کنید تا فایل دانلود شود.\n\n💡 نکته: مستقیماً روی هر زبان در فهرست زیر بزنید تا پیوند دانلود مستقیم واژه‌نامه همان زبان را بگیرید!</string>
+    <string name="dict_guide_desc">Parwani از فایل‌های واژه‌نامه آفلاین برای پیشنهاد واژه هنگام تایپ استفاده می‌کند.\n\nبرای دانلود یک واژه‌نامه (یا واژه‌نامه ایموجی):\n۱. روی دکمه زیر کلیک کنید تا صفحه واژه‌نامه در Codeberg باز شود.\n۲. پوشه مربوطه را باز کنید: \'dictionaries\' برای زبان‌های استاندارد، یا \'emoji_cldr_signal_dictionaries\' برای ایموجی‌ها.\n۳. فایل واژه‌نامه زبان خود را پیدا و انتخاب کنید.\n۴. روی دکمه دانلود کوچک (نماد کوچک در سمت راست) کلیک کنید یا روی دکمه \'View raw\' / \'Raw\' کلیک کنید تا فایل دانلود شود.\n\n💡 نکته: مستقیماً روی هر زبان در فهرست زیر بزنید تا پیوند دانلود مستقیم واژه‌نامه همان زبان را بگیرید!</string>
     <string name="dict_download_btn">دانلود واژه‌نامه‌ها (Codeberg)</string>
-    <string name="quick_setup_title">راه‌اندازی سریع FrostKeys</string>
-    <string name="quick_setup_desc">این تنظیمات ضروری را پیکربندی کنید تا قدرت کامل FrostKeys را آزاد کنید:</string>
+    <string name="quick_setup_title">راه‌اندازی سریع Parwani</string>
+    <string name="quick_setup_desc">این تنظیمات ضروری را پیکربندی کنید تا قدرت کامل Parwani را آزاد کنید:</string>
     <string name="quick_setup_gesture_title">۱. راه‌اندازی تایپ سوایپی (اشاره‌ای)</string>
     <string name="quick_setup_gesture_desc">کتابخانه اشاره را برای معماری CPU خود وارد کنید</string>
     <string name="quick_setup_dict_title">۲. افزودن واژه‌نامه‌های آفلاین</string>
@@ -628,7 +628,7 @@
     </string>
     <string name="gesture_data_promotion_message">
         سلام!\n
-        از آنجا که کتابخانه تایپ اشاره‌ای را نصب کرده‌اید، ممکن است به پروژه FrostKeys برای ساخت یک کتابخانه تایپ اشاره‌ای کاملاً باز علاقه‌مند باشید.
+        از آنجا که کتابخانه تایپ اشاره‌ای را نصب کرده‌اید، ممکن است به پروژه Parwani برای ساخت یک کتابخانه تایپ اشاره‌ای کاملاً باز علاقه‌مند باشید.
         می‌توانید با مشارکت در داده‌های اشاره کمک کنید. برای اطلاعات بیشتر به صفحه گردآوری داده‌های اشاره مراجعه کنید.
     </string>
     <string name="gesture_data_reminder_message">

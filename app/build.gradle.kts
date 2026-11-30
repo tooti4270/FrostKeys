@@ -42,7 +42,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.orion.frostkeys"
+        applicationId = "ir.keyboard.persian"
         minSdk = 24
         targetSdk = 36
         versionCode = providers.of(GitCommitCountValueSource::class.java) {}.get()
@@ -74,9 +74,17 @@ android {
             storeType = "PKCS12"
         }
     }
+        create("parwani") {
+            storeFile = rootProject.file("keystore/persiankb.p12")
+            storePassword = "persiankb"
+            keyAlias = "persiankb"
+            keyPassword = "persiankb"
+            storeType = "PKCS12"
+        }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("parwani")
             isMinifyEnabled = true
             isShrinkResources = false
             isDebuggable = false
@@ -121,7 +129,7 @@ android {
             }
             variant.outputs.forEach { output ->
                 if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
-                    output.outputFileName = "FrostKeys_${defaultConfig.versionName}-${variant.buildType}.apk"
+                    output.outputFileName = "Parwani_${defaultConfig.versionName}-${variant.buildType}.apk"
                 }
             }
         }
