@@ -168,6 +168,9 @@ fun createAdvancedSettings(context: Context) = listOf(
     {
         SwitchPreference(it, Defaults.PREF_SPACE_TO_CHANGE_LANG)
     },
+    Setting(context, Settings.PREF_DOUBLE_TAP_PAIR, R.string.double_tap_pair, R.string.double_tap_pair_summary) {
+        SwitchPreference(it, Defaults.PREF_DOUBLE_TAP_PAIR)
+    },
     Setting(context, Settings.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD, R.string.prefs_long_press_symbol_for_numpad) {
         SwitchPreference(it, Defaults.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD)
     },

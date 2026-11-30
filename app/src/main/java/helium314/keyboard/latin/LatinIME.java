@@ -60,6 +60,8 @@ import helium314.keyboard.dictionarypack.DictionaryPackConstants;
 import helium314.keyboard.event.Event;
 import helium314.keyboard.event.InputTransaction;
 import helium314.keyboard.keyboard.Keyboard;
+import helium314.keyboard.keyboard.Key;
+import helium314.keyboard.keyboard.internal.PopupKeySpec;
 import helium314.keyboard.keyboard.KeyboardId;
 import helium314.keyboard.keyboard.KeyboardLayoutSet;
 import helium314.keyboard.keyboard.KeyboardSwitcher;
@@ -604,6 +606,8 @@ public class LatinIME extends InputMethodService implements
     private boolean mFrostedLiveRedrawScheduled;
     private boolean mFrostedLiveRedrawDirty;
     private long mLastFrostedLiveRedrawUptimeMs;
+    private int mLastPairCode;
+    private long mLastPairTimeMs;
     private final Runnable mApplyLiveFrostedRedraw = new Runnable() {
         @Override
         public void run() {
@@ -1889,7 +1893,48 @@ public class LatinIME extends InputMethodService implements
     // Implementation of {@link SuggestionStripView.Listener}.
     @Override
     public void onCodeInput(final int codePoint, final int x, final int y, final boolean isKeyRepeat) {
+        if (!isKeyRepeat && handleDoubleTapPair(codePoint, x, y)) {
+            return;
+        }
         mKeyboardActionListener.onCodeInput(codePoint, x, y, isKeyRepeat);
+    }
+
+    // Ali's double-tap feature (opt-in, Settings > Advanced > "Double-tap for
+    // paired letter"): tapping a letter twice in quick succession replaces it
+    // with its first long-press partner (e.g. tapping ع twice types غ).
+    private boolean handleDoubleTapPair(final int codePoint, final int x, final int y) {
+        if (!Settings.getValues().mDoubleTapPair || codePoint < 0
+                || !Character.isLetter(codePoint)) {
+            mLastPairCode = 0;
+            return false;
+        }
+        final long now = System.currentTimeMillis();
+        final boolean isDoubleTap = codePoint == mLastPairCode && now - mLastPairTimeMs < 320;
+        mLastPairCode = codePoint;
+        mLastPairTimeMs = now;
+        if (!isDoubleTap || mKeyboardSwitcher.getKeyboard() == null) {
+            return false;
+        }
+        int partner = 0;
+        for (final Key key : mKeyboardSwitcher.getKeyboard().getSortedKeys()) {
+            if (key.getCode() == codePoint) {
+                final PopupKeySpec[] popups = key.getPopupKeys();
+                if (popups != null && popups.length > 0 && popups[0].mOutputText == null
+                        && popups[0].mCode > 0 && popups[0].mCode != codePoint) {
+                    partner = popups[0].mCode;
+                }
+                break;
+            }
+        }
+        if (partner == 0) {
+            return false;
+        }
+        mLastPairCode = 0;
+        mKeyboardActionListener.onCodeInput(KeyCode.DELETE,
+                helium314.keyboard.latin.common.Constants.NOT_A_COORDINATE,
+                helium314.keyboard.latin.common.Constants.NOT_A_COORDINATE, false);
+        mKeyboardActionListener.onCodeInput(partner, x, y, false);
+        return true;
     }
 
     // This method is public for testability of LatinIME, but also in the future it
