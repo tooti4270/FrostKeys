@@ -6,16 +6,15 @@
   ],
   [
     { "label": "symbol_alpha", "width": 0.15 },
+    { "label": "numpad", "width": 0.12 },
     { "$": "variation_selector",
       "default":  { "label": "comma" },
       "email":    { "label": "@", "groupId": 1, "type": "function" },
       "uri":      { "label": "/", "groupId": 1, "type": "function" }
     },
-    { "$": "keyboard_state_selector", "languageKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "language_switch" }}},
-    { "$": "keyboard_state_selector", "emojiKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "emoji" }}},
-    { "$": "keyboard_state_selector", "symbols": { "label": "numpad" }},
     { "label": "space" },
     { "label": "period", "labelFlags": 1073741824 },
+    { "$": "keyboard_state_selector", "languageKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "language_switch" }, "symbols": { "label": "language_switch" } }},
     { "label": "action", "width": 0.15 }
   ]
 ]
