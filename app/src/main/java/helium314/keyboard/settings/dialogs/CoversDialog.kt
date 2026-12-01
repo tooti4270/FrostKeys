@@ -36,27 +36,101 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.edit
+import helium314.keyboard.keyboard.ColorSetting
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
+import java.util.EnumMap
 
-data class Cover(val id: String, val nameRes: Int, val theme: String)
+/** A bundled keyboard cover: a background image plus a full key color scheme that is
+ *  applied as a user color theme, so the cover colors the keys too (like Ziipin's skins). */
+data class Cover(
+    val id: String,
+    val nameRes: Int,
+    val keys: Int,
+    val text: Int,
+    val hint: Int,
+    val functional: Int,
+    val action: Int,
+    val actionIcon: Int,
+) {
+    val themeName get() = "cover_$id"
+
+    fun colorSettings() = listOf(
+        ColorSetting(KeyboardTheme.COLOR_KEYS, false, keys),
+        ColorSetting(KeyboardTheme.COLOR_FUNCTIONAL_KEYS, false, functional),
+        ColorSetting(KeyboardTheme.COLOR_SPACEBAR, false, keys),
+        ColorSetting(KeyboardTheme.COLOR_TEXT, false, text),
+        ColorSetting(KeyboardTheme.COLOR_HINT_TEXT, false, hint),
+        ColorSetting(KeyboardTheme.COLOR_SPACEBAR_TEXT, false, text),
+        ColorSetting(KeyboardTheme.COLOR_BACKGROUND, false, functional),
+        ColorSetting(KeyboardTheme.COLOR_ACCENT, false, action),
+        ColorSetting(KeyboardTheme.COLOR_SUGGESTION_TEXT, false, text),
+        ColorSetting(KeyboardTheme.COLOR_GESTURE, false, action),
+    )
+
+    fun allColors(): EnumMap<ColorType, Int> {
+        val map = EnumMap<ColorType, Int>(ColorType::class.java)
+        map[ColorType.KEY_BACKGROUND] = keys
+        map[ColorType.KEY_TEXT] = text
+        map[ColorType.KEY_HINT_TEXT] = hint
+        map[ColorType.KEY_ICON] = text
+        map[ColorType.SHIFT_KEY_ICON] = text
+        map[ColorType.FUNCTIONAL_KEY_BACKGROUND] = functional
+        map[ColorType.FUNCTIONAL_KEY_TEXT] = text
+        map[ColorType.SPACE_BAR_BACKGROUND] = keys
+        map[ColorType.SPACE_BAR_TEXT] = text
+        map[ColorType.ACTION_KEY_BACKGROUND] = action
+        map[ColorType.ACTION_KEY_ICON] = actionIcon
+        map[ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND] = functional
+        map[ColorType.KEY_PREVIEW_BACKGROUND] = keys
+        map[ColorType.KEY_PREVIEW_TEXT] = text
+        map[ColorType.POPUP_KEYS_BACKGROUND] = functional
+        map[ColorType.POPUP_KEY_TEXT] = text
+        map[ColorType.POPUP_KEY_ICON] = text
+        map[ColorType.STRIP_BACKGROUND] = functional
+        map[ColorType.SUGGESTED_WORD] = text
+        map[ColorType.SUGGESTION_TYPED_WORD] = text
+        map[ColorType.SUGGESTION_VALID_WORD] = text
+        map[ColorType.SUGGESTION_AUTO_CORRECT] = action
+        map[ColorType.EMOJI_KEY_TEXT] = text
+        map[ColorType.EMOJI_CATEGORY] = hint
+        map[ColorType.EMOJI_CATEGORY_SELECTED] = action
+        map[ColorType.TOOL_BAR_KEY] = text
+        map[ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND] = action
+        map[ColorType.TOOL_BAR_EXPAND_KEY] = text
+        map[ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND] = functional
+        map[ColorType.GESTURE_TRAIL] = action
+        map[ColorType.GESTURE_PREVIEW] = keys
+        map[ColorType.NAVIGATION_BAR] = functional
+        map[ColorType.MORE_SUGGESTIONS_BACKGROUND] = functional
+        map[ColorType.MORE_SUGGESTIONS_WORD_BACKGROUND] = keys
+        map[ColorType.MORE_SUGGESTIONS_HINT] = hint
+        map[ColorType.CLIPBOARD_SUGGESTION_BACKGROUND] = functional
+        map[ColorType.CLIPBOARD_PIN] = action
+        map[ColorType.REMOVE_SUGGESTION_ICON] = text
+        map[ColorType.AUTOFILL_BACKGROUND_CHIP] = functional
+        map[ColorType.ONE_HANDED_MODE_BUTTON] = text
+        return map
+    }
+}
 
 val COVERS = listOf(
-    Cover("black_stone", R.string.cover_black_stone, KeyboardTheme.THEME_BLACK),
-    Cover("gold_classic", R.string.cover_gold_classic, KeyboardTheme.THEME_BLACK),
-    Cover("ios_pink", R.string.cover_ios_pink, KeyboardTheme.THEME_LIGHT),
-    Cover("black_glass", R.string.cover_black_glass, KeyboardTheme.THEME_BLACK),
-    Cover("pink_heart", R.string.cover_pink_heart, KeyboardTheme.THEME_LIGHT),
-    Cover("space_purple", R.string.cover_space_purple, KeyboardTheme.THEME_BLACK),
-    Cover("vintage_clock", R.string.cover_vintage_clock, KeyboardTheme.THEME_BROWN),
-    Cover("ice_blue", R.string.cover_ice_blue, KeyboardTheme.THEME_DARK),
-    Cover("chick", R.string.cover_chick, KeyboardTheme.THEME_LIGHT),
-    Cover("red_car", R.string.cover_red_car, KeyboardTheme.THEME_BLACK),
-    Cover("knitted", R.string.cover_knitted, KeyboardTheme.THEME_LIGHT),
-    Cover("valentine", R.string.cover_valentine, KeyboardTheme.THEME_LIGHT),
+    Cover("black_stone", R.string.cover_black_stone, 0xFF1B1B1E.toInt(), 0xFFF2F2F2.toInt(), 0xFF9A9AA0.toInt(), 0xFF101012.toInt(), 0xFF3A3A3E.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("gold_classic", R.string.cover_gold_classic, 0xFF171208.toInt(), 0xFFF5D67B.toInt(), 0xFFB9974F.toInt(), 0xFF100C05.toInt(), 0xFFD4AF37.toInt(), 0xFF1A1405.toInt()),
+    Cover("ios_pink", R.string.cover_ios_pink, 0xFFFFFFFF.toInt(), 0xFF5A3D44.toInt(), 0xFFB98A97.toInt(), 0xFFF7DCE3.toInt(), 0xFFF2A7BB.toInt(), 0xFF5A3D44.toInt()),
+    Cover("black_glass", R.string.cover_black_glass, 0xFF131820.toInt(), 0xFFE8F4FF.toInt(), 0xFF7D8AA0.toInt(), 0xFF0B0E13.toInt(), 0xFFC62828.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("pink_heart", R.string.cover_pink_heart, 0xFFFFF0F5.toInt(), 0xFFA4133C.toInt(), 0xFFC97B94.toInt(), 0xFFFFD6E4.toInt(), 0xFFFF5D8F.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("space_purple", R.string.cover_space_purple, 0xFF251345.toInt(), 0xFFE6D7FF.toInt(), 0xFF9D84D6.toInt(), 0xFF180B30.toInt(), 0xFF7C4DFF.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("vintage_clock", R.string.cover_vintage_clock, 0xFF2E1F16.toInt(), 0xFFFFD9A0.toInt(), 0xFFA97C50.toInt(), 0xFF211610.toInt(), 0xFFB07D3C.toInt(), 0xFF1D130A.toInt()),
+    Cover("ice_blue", R.string.cover_ice_blue, 0xFF14365C.toInt(), 0xFFDFF1FF.toInt(), 0xFF7FB2DD.toInt(), 0xFF0E2A47.toInt(), 0xFF4DB2FF.toInt(), 0xFF06233F.toInt()),
+    Cover("chick", R.string.cover_chick, 0xFFFFFAF0.toInt(), 0xFF7A4A21.toInt(), 0xFFBD8F57.toInt(), 0xFFFFE9C9.toInt(), 0xFFFFB340.toInt(), 0xFF5C360F.toInt()),
+    Cover("red_car", R.string.cover_red_car, 0xFF170D0D.toInt(), 0xFFFFE9E9.toInt(), 0xFFA08A8A.toInt(), 0xFF0F0A0A.toInt(), 0xFFD21F26.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("knitted", R.string.cover_knitted, 0xFFF7F2E7.toInt(), 0xFF4A4238.toInt(), 0xFF9A8F7A.toInt(), 0xFFE7DDCB.toInt(), 0xFF7FA6C9.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("valentine", R.string.cover_valentine, 0xFFFFF5F7.toInt(), 0xFFB3122E.toInt(), 0xFFCF7D8F.toInt(), 0xFFFFD9E2.toInt(), 0xFFE63950.toInt(), 0xFFFFFFFF.toInt()),
 )
 
 const val PREF_APPLIED_COVER = "applied_cover"
@@ -92,7 +166,7 @@ fun CoversDialog(onDismissRequest: () -> Unit) {
                                     else Modifier
                                 )
                                 .clickable {
-                                    // copy the cover image to the background-image files (day/night, portrait/landscape)
+                                    // background image files (day/night, portrait/landscape)
                                     for (night in listOf(false, true)) for (landscape in listOf(false, true)) {
                                         val target = Settings.getCustomBackgroundFile(ctx, night, landscape)
                                         runCatching {
@@ -101,9 +175,13 @@ fun CoversDialog(onDismissRequest: () -> Unit) {
                                             }
                                         }
                                     }
+                                    // the cover's own key colors, as a user color theme
+                                    KeyboardTheme.writeUserColors(prefs, cover.themeName, cover.colorSettings())
+                                    KeyboardTheme.writeUserAllColors(prefs, cover.themeName, cover.allColors())
+                                    KeyboardTheme.writeUserMoreColors(prefs, cover.themeName, 2)
                                     prefs.edit {
-                                        putString(Settings.PREF_THEME_COLORS, cover.theme)
-                                        putString(Settings.PREF_THEME_COLORS_NIGHT, cover.theme)
+                                        putString(Settings.PREF_THEME_COLORS, cover.themeName)
+                                        putString(Settings.PREF_THEME_COLORS_NIGHT, cover.themeName)
                                         putString(PREF_APPLIED_COVER, cover.id)
                                     }
                                     Settings.clearCachedBackgroundImages()
@@ -130,6 +208,14 @@ fun CoversDialog(onDismissRequest: () -> Unit) {
                 TextButton(onClick = {
                     for (night in listOf(false, true)) for (landscape in listOf(false, true))
                         runCatching { Settings.getCustomBackgroundFile(ctx, night, landscape).delete() }
+                    applied?.let { id ->
+                        val themeName = "cover_$id"
+                        prefs.edit {
+                            remove(Settings.PREF_USER_COLORS_PREFIX + themeName)
+                            remove(Settings.PREF_USER_ALL_COLORS_PREFIX + themeName)
+                            remove(Settings.PREF_USER_MORE_COLORS_PREFIX + themeName)
+                        }
+                    }
                     prefs.edit {
                         putString(Settings.PREF_THEME_COLORS, Defaults.PREF_THEME_COLORS)
                         putString(Settings.PREF_THEME_COLORS_NIGHT, Defaults.PREF_THEME_COLORS_NIGHT)
