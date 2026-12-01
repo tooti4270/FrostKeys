@@ -88,6 +88,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     private SuggestionStripView mSuggestionStripView;
     private FrameLayout mStripContainer;
     private ClipboardHistoryView mClipboardHistoryView;
+    private TranslatePanelView mTranslatePanelView;
     private AiWritingToolsView mAiWritingToolsView;
     private AccessPointMenuView mAccessPointMenuView;
     private TextView mFakeToastView;
@@ -996,6 +997,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     // Implements {@link KeyboardState.SwitchActions}.
     @Override
     public void setAlphabetKeyboard() {
+        hideTranslatePanel();
         if (mIsSettingAlphabetKeyboard) {
             return;
         }
@@ -1785,6 +1787,27 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
         return mStripContainer;
     }
 
+    public TranslatePanelView getTranslatePanelView() {
+        return mTranslatePanelView;
+    }
+
+    public boolean isShowingTranslatePanel() {
+        return mTranslatePanelView != null && mTranslatePanelView.getVisibility() == View.VISIBLE;
+    }
+
+    public void showTranslatePanel() {
+        if (mTranslatePanelView != null) {
+            mTranslatePanelView.refreshTheme();
+            mTranslatePanelView.setVisibility(View.VISIBLE);
+        }
+    }
+
+    public void hideTranslatePanel() {
+        if (mTranslatePanelView != null) {
+            mTranslatePanelView.setVisibility(View.GONE);
+        }
+    }
+
     public View getClipboardHistoryView() {
         return mClipboardHistoryView;
     }
@@ -1885,6 +1908,15 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
                 0,
                 Gravity.BOTTOM);
         mCurrentInputView.addView(mKeyboardResizeOverlay, resizeOverlayParams);
+
+        // Parwani: Google Translate panel, hidden until the Translate toolbar key is tapped.
+        mTranslatePanelView = new TranslatePanelView(mThemeContext);
+        mTranslatePanelView.setVisibility(View.GONE);
+        final FrameLayout.LayoutParams translatePanelParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM);
+        mCurrentInputView.addView(mTranslatePanelView, translatePanelParams);
 
         if (mMainKeyboardFrame instanceof ViewGroup) {
             ((ViewGroup) mMainKeyboardFrame).setLayoutTransition(null);

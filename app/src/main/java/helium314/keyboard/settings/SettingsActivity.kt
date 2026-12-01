@@ -270,7 +270,7 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
 // duplicate of SettingsActivity so we can launch it when the app icon is disabled in Android 9 and older
 class SettingsActivity2 : SettingsActivity()
 
-private fun applyAppLanguage(base: Context): Context {
+fun applyAppLanguage(base: Context): Context {
     val tag = DeviceProtectedUtils.getSharedPreferences(base)
         .getString(Settings.PREF_APP_LANGUAGE, null)
     if (tag.isNullOrEmpty()) return base

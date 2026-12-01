@@ -301,6 +301,14 @@
     <string name="clipboard_clip_deleted">مورد حذف شد</string>
     <string name="close_history">بستن تاریخچه کلیپ‌بورد</string>
     <string name="emoji">ایموجی</string>
+    <string name="translate">ترجمه</string>
+    <string name="translate_google">مترجم گوگل</string>
+    <string name="translate_insert">جایگذاری</string>
+    <string name="translate_swap">جابه‌جایی</string>
+    <string name="translate_loading">در حال ترجمه…</string>
+    <string name="translate_error">ترجمه انجام نشد. اتصال اینترنت را بررسی کنید.</string>
+    <string name="translate_empty">اول متنی بنویسید یا انتخاب کنید</string>
+    <string name="translate_copied">کپی شد</string>
     <string name="pinned_toolbar_keys">انتخاب دکمه‌های سنجاق‌شده نوار ابزار</string>
     <string name="persistent_toolbar_key">دکمه ثابت نوار ابزار</string>
     <string name="quick_pin_toolbar_keys">سنجاق‌کردن سریع از نوار ابزار گسترش‌یافته</string>

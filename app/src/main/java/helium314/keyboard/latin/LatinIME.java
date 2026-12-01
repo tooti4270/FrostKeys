@@ -52,6 +52,7 @@ import helium314.keyboard.compat.ImeCompat;
 import helium314.keyboard.event.HapticEvent;
 import helium314.keyboard.keyboard.KeyboardActionListener;
 import helium314.keyboard.keyboard.KeyboardActionListenerImpl;
+import helium314.keyboard.keyboard.TranslatePanelView;
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView;
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
@@ -99,6 +100,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.SubtypeState;
 import helium314.keyboard.latin.utils.ToolbarMode;
 import helium314.keyboard.settings.SettingsActivity2;
+import helium314.keyboard.settings.SettingsActivityKt;
 import kotlin.Unit;
 
 import java.io.FileDescriptor;
@@ -760,6 +762,13 @@ public class LatinIME extends InputMethodService implements
                 }
             }
         });
+    }
+
+    @Override
+    protected void attachBaseContext(final Context newBase) {
+        // Parwani: the keyboard UI follows the in-app language choice (Settings ->
+        // Appearance -> App language), not only the system locale.
+        super.attachBaseContext(SettingsActivityKt.applyAppLanguage(newBase));
     }
 
     @Override
@@ -1894,6 +1903,68 @@ public class LatinIME extends InputMethodService implements
         mKeyboardActionListener.onCodeInput(codePoint, x, y, isKeyRepeat);
     }
 
+    /**
+     * Parwani: opens the Google Translate panel with the selected text, or with
+     * the last sentence typed before the cursor. Inserting the translation
+     * replaces exactly the text that was taken.
+     */
+    public void showTranslatePanel() {
+        final KeyboardSwitcher switcher = KeyboardSwitcher.getInstance();
+        final TranslatePanelView panel = switcher.getTranslatePanelView();
+        if (panel == null) {
+            return;
+        }
+        if (switcher.isShowingTranslatePanel()) {
+            switcher.hideTranslatePanel();
+            return;
+        }
+        String source = "";
+        boolean fromSelection = false;
+        int deleteLength = 0;
+        final InputConnection inputConnection = getCurrentInputConnection();
+        if (inputConnection != null) {
+            final CharSequence selected = inputConnection.getSelectedText(0);
+            if (selected != null && selected.length() > 0) {
+                source = selected.toString();
+                fromSelection = true;
+            } else {
+                final CharSequence before = inputConnection.getTextBeforeCursor(1000, 0);
+                if (before != null) {
+                    final String all = before.toString();
+                    int start = 0;
+                    for (int i = all.length() - 1; i >= 0; i--) {
+                        final char c = all.charAt(i);
+                        if (c == '\n' || c == '.' || c == '!' || c == '?' || c == '؟') {
+                            start = i + 1;
+                            break;
+                        }
+                    }
+                    final String sentence = all.substring(start);
+                    deleteLength = sentence.length();
+                    source = sentence.trim();
+                }
+            }
+        }
+        final boolean replaceSelection = fromSelection;
+        final int replaceLength = deleteLength;
+        panel.setOnInsert(result -> {
+            final InputConnection ic = getCurrentInputConnection();
+            if (ic == null) {
+                return;
+            }
+            ic.beginBatchEdit();
+            if (!replaceSelection && replaceLength > 0) {
+                ic.deleteSurroundingText(replaceLength, 0);
+            }
+            ic.commitText(result, 1);
+            ic.endBatchEdit();
+            KeyboardSwitcher.getInstance().hideTranslatePanel();
+        });
+        panel.setOnClose(() -> KeyboardSwitcher.getInstance().hideTranslatePanel());
+        switcher.showTranslatePanel();
+        panel.translate(source);
+    }
+
     // This method is public for testability of LatinIME, but also in the future it
     // should
     // completely replace #onCodeInput.
@@ -1901,7 +1972,8 @@ public class LatinIME extends InputMethodService implements
         if (event.getKeyCode() == KeyCode.ALPHA) {
             final KeyboardSwitcher switcher = KeyboardSwitcher.getInstance();
             if (switcher.isShowingEmojiPalettes() || switcher.isShowingKlipyPalettes()
-                    || switcher.isShowingClipboardHistory() || switcher.isShowingAiWritingTools()) {
+                    || switcher.isShowingClipboardHistory() || switcher.isShowingAiWritingTools()
+                    || switcher.isShowingTranslatePanel()) {
                 switcher.setAlphabetKeyboard();
                 switcher.requestUpdatingShiftState(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
                 return;
@@ -1912,6 +1984,10 @@ public class LatinIME extends InputMethodService implements
         }
         if (event.getKeyCode() == KeyCode.AI_TOOLS || event.getKeyCode() == -214) {
             KeyboardSwitcher.getInstance().onToggleKeyboard(KeyboardSwitcher.KeyboardSwitchState.AI_TOOLS);
+            return;
+        }
+        if (event.getKeyCode() == KeyCode.TRANSLATE) {
+            showTranslatePanel();
             return;
         }
         if (event.getKeyCode() == KeyCode.GIFS) {

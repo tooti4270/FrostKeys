@@ -419,6 +419,14 @@
     <string name="redo" tools:keep="@string/redo">Redo</string>
     <string name="close_history" tools:keep="@string/close_history">Close clipboard history</string>
     <string name="emoji" tools:keep="@string/emoji">Emoji</string>
+    <string name="translate" tools:keep="@string/translate">Translate</string>
+    <string name="translate_google">Google Translate</string>
+    <string name="translate_insert">Insert</string>
+    <string name="translate_swap">Swap</string>
+    <string name="translate_loading">Translating…</string>
+    <string name="translate_error">Translation failed. Check your internet connection.</string>
+    <string name="translate_empty">Type or select some text first</string>
+    <string name="translate_copied">Copied</string>
     <!-- Title of the setting to set pinned toolbar keys -->
     <string name="pinned_toolbar_keys">Select pinned toolbar buttons</string>
     <!-- Title of the setting to choose the fixed right-side toolbar button -->
