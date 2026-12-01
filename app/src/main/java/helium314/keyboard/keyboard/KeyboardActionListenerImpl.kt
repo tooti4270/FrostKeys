@@ -39,6 +39,10 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     private val settings = Settings.getInstance()
     private val audioAndHapticFeedbackManager = AudioAndHapticFeedbackManager.getInstance()
 
+    // double-tap pair state (Ali's feature, opt-in via Settings > Advanced)
+    private var lastPairCode = 0
+    private var lastPairTimeMs = 0L
+
     // language slide state
     private var initialSubtype: InputMethodSubtype? = null
     private var subtypeSwitchCount = 0
@@ -102,11 +106,12 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             KeyCode.TOGGLE_INCOGNITO_MODE -> return settings.toggleAlwaysIncognitoMode()
             KeyCode.RESIZE_KEYBOARD -> return KeyboardSwitcher.getInstance().enterResizeMode()
         }
+        val effectiveCode = if (isKeyRepeat) primaryCode else handleDoubleTapPair(primaryCode, x, y)
         val mkv = keyboardSwitcher.mainKeyboardView
 
         // checking if the character is a combining accent
-        val event = if (primaryCode in combiningRange) { // todo: should this be done later, maybe in inputLogic?
-            Event.createSoftwareDeadEvent(primaryCode, 0, metaState, mkv.getKeyX(x), mkv.getKeyY(y), null)
+        val event = if (effectiveCode in combiningRange) { // todo: should this be done later, maybe in inputLogic?
+            Event.createSoftwareDeadEvent(effectiveCode, 0, metaState, mkv.getKeyX(x), mkv.getKeyY(y), null)
         } else {
             // todo:
             //  setting meta shift should only be done for arrow and similar cursor movement keys
@@ -114,10 +119,47 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 //            if (mkv.keyboard?.mId?.isAlphabetShiftedManually == true)
 //                Event.createSoftwareKeypressEvent(primaryCode, metaState or KeyEvent.META_SHIFT_ON, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
 //            else Event.createSoftwareKeypressEvent(primaryCode, metaState, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
-            Event.createSoftwareKeypressEvent(primaryCode, metaState, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
+            Event.createSoftwareKeypressEvent(effectiveCode, metaState, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
         }
         latinIME.onEvent(event)
-        metaAfterCodeInput(primaryCode)
+        metaAfterCodeInput(effectiveCode)
+    }
+
+    // Ali's double-tap feature (opt-in, Settings > Advanced > "Double-tap for
+    // paired letter"): tapping a letter twice in quick succession replaces it
+    // with its first long-press partner (e.g. tapping ع twice types غ).
+    // Returns the code that should actually be input: the partner code when a
+    // double-tap was detected (after deleting the first letter), otherwise
+    // the original code. This must live here, in the real key-tap path --
+    // LatinIME.onCodeInput is only the suggestion-strip callback and never
+    // sees keyboard letter taps.
+    private fun handleDoubleTapPair(codePoint: Int, x: Int, y: Int): Int {
+        if (!Settings.getValues().mDoubleTapPair || codePoint < 0
+                || !Character.isLetter(codePoint)) {
+            lastPairCode = 0
+            return codePoint
+        }
+        val now = System.currentTimeMillis()
+        val isDoubleTap = codePoint == lastPairCode && now - lastPairTimeMs < 320
+        lastPairCode = codePoint
+        lastPairTimeMs = now
+        if (!isDoubleTap) return codePoint
+        val keyboard = keyboardSwitcher.keyboard ?: return codePoint
+        var partner = 0
+        for (key in keyboard.sortedKeys) {
+            if (key.code == codePoint) {
+                val popups = key.popupKeys
+                if (popups != null && popups.isNotEmpty() && popups[0].mOutputText == null
+                        && popups[0].mCode > 0 && popups[0].mCode != codePoint) {
+                    partner = popups[0].mCode
+                }
+                break
+            }
+        }
+        if (partner == 0) return codePoint
+        lastPairCode = 0
+        onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+        return partner
     }
 
     override fun onTextInput(text: String?) = latinIME.onTextInput(text)
