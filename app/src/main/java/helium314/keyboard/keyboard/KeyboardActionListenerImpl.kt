@@ -133,9 +133,12 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     // layout between its Latin-digit and Persian-digit variants. The key only
     // exists in those two layouts, so whichever orientation prefs currently
     // resolve to a Ziipin variant get flipped. The keyboard must then be
-    // reloaded explicitly: this fork's LatinIME preference listener does not
+    // refreshed explicitly: this fork's LatinIME preference listener does not
     // rebuild the keyboard on layout-pref changes (build #34 flipped the
-    // pref and nothing visibly happened on Ali's phone).
+    // pref and nothing visibly happened), and a full reloadKeyboard() loses
+    // the transient numpad mode in text fields and lands on the alphabet
+    // keyboard (build #35). setNumpadKeyboard() re-reads just the numpad
+    // element from the cleared cache, keeping the user on the dialer.
     private fun toggleZiipinDigits() {
         val prefs = latinIME.prefs()
         var changed = false
@@ -147,7 +150,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
         if (changed) {
             KeyboardLayoutSet.onKeyboardThemeChanged()
-            keyboardSwitcher.reloadKeyboard()
+            keyboardSwitcher.setNumpadKeyboard()
         }
     }
 
