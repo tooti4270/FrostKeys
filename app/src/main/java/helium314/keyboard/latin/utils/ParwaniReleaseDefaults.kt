@@ -1,11 +1,11 @@
 /*
- * ParWani Type: curated first-run defaults for the published (release)
- * build, per Ali's order 2026-12-01: gold cover applied, double-tap pair
- * on, space-swipe switches language. (Copy/paste are already pinned in
- * the toolbar by the stock Parwani defaults, and the Ziipin dialer is
- * already the default numpad.) The side-by-side debug build keeps every
- * feature opt-in, so nothing here runs for it. Applied once, guarded by
- * a marker pref; afterwards the user can change everything freely.
+ * ParWani Type: curated first-run defaults, per Ali's order 2026-12-01:
+ * ONE version for everyone — the gold cover is applied on first run
+ * (double-tap pair and space-swipe language switching are simply the
+ * app defaults in Defaults.kt; copy/paste are already pinned in the
+ * toolbar and the Ziipin dialer is already the default numpad).
+ * Applied once, guarded by a marker pref; afterwards the user can
+ * change everything freely.
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -24,14 +24,8 @@ object ParwaniReleaseDefaults {
     @JvmStatic
     fun applyIfNeeded(context: Context) {
         try {
-            if (context.packageName.endsWith(".debug")) return
             val prefs = context.prefs()
             if (prefs.getBoolean(MARKER, false)) return
-
-            prefs.edit {
-                putBoolean(Settings.PREF_DOUBLE_TAP_PAIR, true)
-                putString(Settings.PREF_SPACE_HORIZONTAL_SWIPE, "SWITCH_LANGUAGE")
-            }
 
             // Gold cover: background image files + its key-color theme,
             // exactly like picking it in the Covers gallery.

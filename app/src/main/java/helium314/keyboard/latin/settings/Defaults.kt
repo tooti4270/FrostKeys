@@ -98,7 +98,7 @@ object Defaults {
     const val PREF_EMOJI_KEY_FIT = true
     const val PREF_EMOJI_SKIN_TONE = ""
     @JvmField
-    val PREF_SPACE_HORIZONTAL_SWIPE = KeyboardActionListener.SwipeAction.MOVE_CURSOR.name
+    val PREF_SPACE_HORIZONTAL_SWIPE = KeyboardActionListener.SwipeAction.SWITCH_LANGUAGE.name // ParWani Type default (Ali, 2026-12-01): space swipe switches language
     @JvmField
     val PREF_SPACE_VERTICAL_SWIPE = KeyboardActionListener.SwipeAction.NONE.name
     const val PREF_DELETE_SWIPE = true
@@ -144,7 +144,7 @@ object Defaults {
     const val PREF_SHOW_TLD_POPUP_KEYS = true
     const val PREF_MORE_POPUP_KEYS = "main"
     const val PREF_SPACE_TO_CHANGE_LANG = true
-    const val PREF_DOUBLE_TAP_PAIR = false
+    const val PREF_DOUBLE_TAP_PAIR = true // ParWani Type default (Ali, 2026-12-01)
     const val PREF_CHECK_FOR_UPDATES = false
     const val PREF_APP_LANGUAGE = ""
     const val PREF_LANGUAGE_SWIPE_DISTANCE = 5
