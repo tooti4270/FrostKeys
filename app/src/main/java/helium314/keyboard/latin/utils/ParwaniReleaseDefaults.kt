@@ -98,3 +98,38 @@ object ParwaniHintFix {
         if (fixed != stored) prefs.edit { putString(key, fixed) }
     }
 }
+
+/**
+ * Curated batch v2 (Ali's order 2026-12-01 evening, for the gold user):
+ * suggestions OFF, the suggestion strip becomes a toolbar strip
+ * (TOOLBAR_KEYS mode) pinned with Copy / Cut / Paste / Emoji / Clipboard,
+ * and the language-switch key OFF. One-time, curated builds only; the
+ * v2 marker is separate so installs that already ran v1 get this too.
+ */
+object ParwaniCuratedV2 {
+    private const val MARKER = "parwani_curated_v2"
+
+    @JvmStatic
+    fun applyIfNeeded(context: Context) {
+        try {
+            if (!BuildConfig.CURATED_DEFAULTS) return
+            val prefs = context.prefs()
+            if (prefs.getBoolean(MARKER, false)) return
+            prefs.edit {
+                putBoolean(Settings.PREF_SHOW_SUGGESTIONS, false)
+                putString(Settings.PREF_TOOLBAR_MODE, "TOOLBAR_KEYS")
+                putBoolean(Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY, false)
+                putString(Settings.PREF_PINNED_TOOLBAR_KEYS, curatedPinnedToolbarPref())
+            }
+            prefs.edit { putBoolean(MARKER, true) }
+        } catch (e: Exception) {
+            // Never break startup for a defaults migration.
+        }
+    }
+
+    private fun curatedPinnedToolbarPref(): String =
+        ToolbarKey.entries.filterNot { it == ToolbarKey.CLOSE_HISTORY }.joinToString("|") {
+            it.name + ":" + (it == ToolbarKey.COPY || it == ToolbarKey.CUT || it == ToolbarKey.PASTE ||
+                it == ToolbarKey.EMOJI || it == ToolbarKey.CLIPBOARD)
+        }
+}

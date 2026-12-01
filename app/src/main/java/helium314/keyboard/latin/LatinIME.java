@@ -777,6 +777,7 @@ public class LatinIME extends InputMethodService implements
         sInstance = this;
         helium314.keyboard.latin.utils.ParwaniReleaseDefaults.applyIfNeeded(this);
         helium314.keyboard.latin.utils.ParwaniHintFix.applyIfNeeded(this);
+        helium314.keyboard.latin.utils.ParwaniCuratedV2.applyIfNeeded(this);
         mSettings.startListener();
         KeyboardIconsSet.Companion.getInstance().loadIcons(this);
         mRichImm = RichInputMethodManager.getInstance();

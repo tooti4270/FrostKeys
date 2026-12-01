@@ -67,7 +67,9 @@ object Defaults {
     const val PREF_AUTOCORRECT_SHORTCUTS = true
     const val PREF_BACKSPACE_REVERTS_AUTOCORRECT = true
     const val PREF_CENTER_SUGGESTION_TEXT_TO_ENTER = false
-    const val PREF_SHOW_SUGGESTIONS = true
+    // ParWani Type curated build: no word suggestions for the gold user (Ali's order)
+    @JvmField
+    val PREF_SHOW_SUGGESTIONS = !BuildConfig.CURATED_DEFAULTS
     const val PREF_ALWAYS_SHOW_SUGGESTIONS = false
     const val PREF_ALWAYS_SHOW_SUGGESTIONS_EXCEPT_WEB_TEXT = true
     const val PREF_KEY_USE_PERSONALIZED_DICTS = true
@@ -167,7 +169,9 @@ object Defaults {
     const val PREF_SELECTED_SUBTYPE = ""
     const val PREF_URL_DETECTION = false
     const val PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG = false
-    const val PREF_TOOLBAR_MODE = "EXPANDABLE"
+    // ParWani Type curated build: the strip shows toolbar keys, not suggestions
+    @JvmField
+    val PREF_TOOLBAR_MODE = if (BuildConfig.CURATED_DEFAULTS) "TOOLBAR_KEYS" else "EXPANDABLE"
     const val PREF_TOOLBAR_HIDING_GLOBAL = true
     const val PREF_TOOLBAR_SWIPE_DOWN_TO_HIDE = false
     const val PREF_QUICK_PIN_TOOLBAR_KEYS = false

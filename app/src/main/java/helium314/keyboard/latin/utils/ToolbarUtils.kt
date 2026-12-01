@@ -162,7 +162,9 @@ val defaultToolbarPref by lazy {
 }
 
 val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
-    it.name + Separators.KV + (it == COPY || it == CUT || it == PASTE)
+    // ParWani Type curated build: also pin Emoji and Clipboard (Ali's order for the gold user)
+    it.name + Separators.KV + (it == COPY || it == CUT || it == PASTE ||
+        (helium314.keyboard.latin.BuildConfig.CURATED_DEFAULTS && (it == EMOJI || it == CLIPBOARD)))
 }
 
 val defaultPersistentToolbarKey = VOICE.name
