@@ -97,6 +97,7 @@ import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.dialogs.CoversDialog
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.initPreview
@@ -205,6 +206,15 @@ fun MainSettingsScreen(
                 description = "Theme, keyboard height, and visual styles",
                 onClick = onClickAppearance
             )
+            var showCovers by rememberSaveable { mutableStateOf(false) }
+            Md3ePreference(
+                icon = "wallpaper",
+                title = stringResource(R.string.covers),
+                description = stringResource(R.string.covers_summary),
+                onClick = { showCovers = true }
+            )
+            if (showCovers)
+                CoversDialog(onDismissRequest = { showCovers = false })
             Md3ePreference(
                 icon = R.drawable.ic_access_point_grid,
                 title = stringResource(R.string.settings_screen_toolbar),

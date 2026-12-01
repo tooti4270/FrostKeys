@@ -701,6 +701,7 @@
         <item>تاری اختصاصی اجباری سامسونگ</item>
         <item>جایگزین ثابت اجباری</item>
     </string-array>
+    <string name="covers_summary">پوشش‌های عکسی با رنگ دکمه‌های هماهنگ</string>
     <string name="covers">پوشش‌ها</string>
     <string name="cover_remove">حذف پوشش (تم پیش‌فرض)</string>
     <string name="cover_applied">پوشش اعمال شد</string>
