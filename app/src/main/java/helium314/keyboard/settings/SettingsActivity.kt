@@ -95,8 +95,11 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
 
         settingsContainer = SettingsContainer(this)
 
-        // Parwani: optional automatic update check when settings open (off by default).
-        if (DeviceProtectedUtils.getSharedPreferences(this)
+        // ParWani Type: update check when settings open. Release builds always
+        // check and a found update is mandatory; the debug build keeps the
+        // opt-in switch.
+        if (!packageName.endsWith(".debug") ||
+            DeviceProtectedUtils.getSharedPreferences(this)
                 .getBoolean(Settings.PREF_CHECK_FOR_UPDATES, false)
         ) {
             ParwaniUpdater.check(this, manual = false)

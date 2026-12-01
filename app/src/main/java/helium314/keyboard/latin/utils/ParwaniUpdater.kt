@@ -56,7 +56,13 @@ object ParwaniUpdater {
             activity.runOnUiThread {
                 running = false
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                // ParWani Type: in release builds an available update is
+                // mandatory; only the side-by-side debug build keeps the
+                // optional "Later" dialog.
+                val forced = !activity.packageName.endsWith(".debug")
                 when {
+                    ok && remoteCode > currentVersionCode(activity) && forced ->
+                        showForcedUpdateDialog(activity, remoteName, remoteNotes)
                     ok && remoteCode > currentVersionCode(activity) ->
                         showUpdateDialog(activity, remoteName, remoteNotes)
                     ok && manual ->
@@ -96,7 +102,35 @@ object ParwaniUpdater {
             .show()
     }
 
-    private fun downloadAndInstall(activity: Activity) {
+    private fun showForcedUpdateDialog(activity: Activity, remoteName: String, notes: String) {
+        val message = buildString {
+            append(activity.getString(R.string.update_available, remoteName))
+            append("\n\n")
+            append(activity.getString(R.string.update_forced_note))
+            if (notes.isNotBlank()) {
+                append("\n\n")
+                append(activity.getString(R.string.update_whats_new))
+                append("\n")
+                append(notes)
+            }
+        }
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.update_title)
+            .setMessage(message)
+            .setCancelable(false)
+            .setPositiveButton(R.string.update_download) { dialog, _ ->
+                dialog.dismiss()
+                downloadAndInstall(activity, remoteName, notes, forced = true)
+            }
+            .show()
+    }
+
+    private fun downloadAndInstall(
+        activity: Activity,
+        remoteName: String = "",
+        notes: String = "",
+        forced: Boolean = false
+    ) {
         if (Build.VERSION.SDK_INT >= 26 && !activity.packageManager.canRequestPackageInstalls()) {
             try {
                 activity.startActivity(
@@ -109,6 +143,7 @@ object ParwaniUpdater {
                 // ignore, the toast below explains what to do
             }
             Toast.makeText(activity, R.string.update_permission_needed, Toast.LENGTH_LONG).show()
+            if (forced) showForcedUpdateDialog(activity, remoteName, notes)
             return
         }
         val progress = AlertDialog.Builder(activity)
@@ -141,6 +176,7 @@ object ParwaniUpdater {
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                 if (file == null) {
                     Toast.makeText(activity, R.string.update_download_failed, Toast.LENGTH_SHORT).show()
+                    if (forced) showForcedUpdateDialog(activity, remoteName, notes)
                     return@runOnUiThread
                 }
                 try {
@@ -154,6 +190,7 @@ object ParwaniUpdater {
                     })
                 } catch (e: Exception) {
                     Toast.makeText(activity, R.string.update_install_failed, Toast.LENGTH_SHORT).show()
+                    if (forced) showForcedUpdateDialog(activity, remoteName, notes)
                 }
             }
         }.start()

@@ -459,6 +459,7 @@
     <string name="update_whats_new">What\'s new:</string>
     <string name="update_download">Download &amp; install</string>
     <string name="update_later">Later</string>
+    <string name="update_forced_note">This update is required. Please install it to keep using ParWani Type.</string>
     <string name="update_uptodate">You are up to date ✓</string>
     <string name="update_failed">Check failed; check your internet.</string>
     <string name="update_downloading">Downloading the new version…</string>

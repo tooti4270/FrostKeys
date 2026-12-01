@@ -341,6 +341,7 @@
     <string name="update_whats_new">تغییرات این نسخه:</string>
     <string name="update_download">دانلود و نصب</string>
     <string name="update_later">بعداً</string>
+    <string name="update_forced_note">این به‌روزرسانی اجباری است؛ برای ادامهٔ استفاده از ParWani Type باید نصبش کنی.</string>
     <string name="update_uptodate">برنامه به‌روز است ✓</string>
     <string name="update_failed">بررسی ناموفق بود؛ اینترنت را بررسی کن.</string>
     <string name="update_downloading">در حال دانلود نسخهٔ جدید…</string>
