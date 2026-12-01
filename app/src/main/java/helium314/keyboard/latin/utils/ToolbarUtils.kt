@@ -171,6 +171,27 @@ val defaultPersistentToolbarKey = VOICE.name
 fun upgradeToolbarPrefs(prefs: SharedPreferences) {
     upgradeToolbarPref(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)
     upgradeToolbarPref(prefs, Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
+    enableTranslateToolbarKeyOnce(prefs)
+}
+
+// Parwani: the Translate key was added after many users already had stored
+// toolbar prefs, so the generic missing-key upgrade appended it DISABLED
+// and it never showed in the access-point menu (Ali: "it's not there").
+// Enable it once; the marker keeps any later user choice intact.
+private fun enableTranslateToolbarKeyOnce(prefs: SharedPreferences) {
+    val marker = "parwani_translate_toolbar_v1"
+    if (prefs.getBoolean(marker, false)) return
+    val current = prefs.getString(Settings.PREF_TOOLBAR_KEYS, null)
+    if (current != null) {
+        val updated = current.split(Separators.ENTRY).joinToString(Separators.ENTRY) { entry ->
+            if (entry.substringBefore(Separators.KV) == TRANSLATE.name)
+                TRANSLATE.name + Separators.KV + true
+            else entry
+        }
+        if (updated != current)
+            prefs.edit { putString(Settings.PREF_TOOLBAR_KEYS, updated) }
+    }
+    prefs.edit { putBoolean(marker, true) }
 }
 
 private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: String) {
@@ -180,9 +201,10 @@ private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: 
     splitDefault.forEach { entry ->
         val keyWithSeparator = entry.substringBefore(Separators.KV) + Separators.KV
         if (list.none { it.startsWith(keyWithSeparator) }) {
-            val enableResizeByDefault = pref == Settings.PREF_TOOLBAR_KEYS &&
-                entry.substringBefore(Separators.KV) == RESIZE.name
-            list.add("$keyWithSeparator$enableResizeByDefault")
+            val enableByDefault = pref == Settings.PREF_TOOLBAR_KEYS &&
+                (entry.substringBefore(Separators.KV) == RESIZE.name ||
+                    entry.substringBefore(Separators.KV) == TRANSLATE.name)
+            list.add("$keyWithSeparator$enableByDefault")
         }
     }
     // likely not needed, but better prepare for possibility of key removal
