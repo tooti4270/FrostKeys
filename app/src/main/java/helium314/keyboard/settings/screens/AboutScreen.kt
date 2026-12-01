@@ -60,11 +60,8 @@ fun AboutScreen(
         Settings.PREF_CHECK_FOR_UPDATES,
         SettingsWithoutKey.CHECK_UPDATE,
         R.string.settings_category_links,
-        SettingsWithoutKey.PRIVACY_POLICY,
         SettingsWithoutKey.LICENSE,
-        SettingsWithoutKey.GITHUB_WIKI,
         SettingsWithoutKey.GITHUB,
-        SettingsWithoutKey.TELEGRAM,
         R.string.settings_category_tools,
         SettingsWithoutKey.HIDDEN_FEATURES,
         SettingsWithoutKey.SAVE_LOG,
@@ -77,7 +74,7 @@ fun AboutScreen(
 }
 
 fun createAboutSettings(context: Context) = listOf(
-    Setting(context, SettingsWithoutKey.APP, R.string.english_ime_name, R.string.app_slogan) {
+    Setting(context, SettingsWithoutKey.APP, R.string.english_ime_name, R.string.about_developer) {
         Preference(
             name = it.title,
             description = it.description,
@@ -99,20 +96,6 @@ fun createAboutSettings(context: Context) = listOf(
                 if (count < 5) return@Preference
                 prefs.edit { putBoolean(DebugSettings.PREF_SHOW_DEBUG_SETTINGS, true) }
                 Toast.makeText(ctx, R.string.prefs_debug_settings_enabled, Toast.LENGTH_LONG).show()
-            },
-            icon = R.drawable.ic_settings_about
-        )
-    },
-    Setting(context, SettingsWithoutKey.PRIVACY_POLICY, R.string.privacy_policy, R.string.privacy_policy_summary) {
-        val ctx = LocalContext.current
-        Preference(
-            name = it.title,
-            description = it.description,
-            onClick = {
-                val intent = Intent()
-                intent.data = Links.PRIVACY_POLICY.toUri()
-                intent.action = Intent.ACTION_VIEW
-                ctx.startActivity(intent)
             },
             icon = R.drawable.ic_settings_about
         )
@@ -155,20 +138,6 @@ fun createAboutSettings(context: Context) = listOf(
             icon = R.drawable.ic_settings_about_hidden_features
         )
     },
-    Setting(context, SettingsWithoutKey.GITHUB_WIKI, R.string.about_wiki_link, R.string.about_wiki_link_description) {
-        val ctx = LocalContext.current
-        Preference(
-            name = it.title,
-            description = it.description,
-            onClick = {
-                val intent = Intent()
-                intent.data = Links.WIKI_URL.toUri()
-                intent.action = Intent.ACTION_VIEW
-                ctx.startActivity(intent)
-            },
-            icon = R.drawable.ic_settings_about_wiki
-        )
-    },
     Setting(context, SettingsWithoutKey.GITHUB, R.string.about_github_link) {
         val ctx = LocalContext.current
         Preference(
@@ -176,25 +145,11 @@ fun createAboutSettings(context: Context) = listOf(
             description = it.description,
             onClick = {
                 val intent = Intent()
-                intent.data = Links.GITHUB.toUri()
+                intent.data = "https://github.com/tooti4270/FrostKeys".toUri()
                 intent.action = Intent.ACTION_VIEW
                 ctx.startActivity(intent)
             },
             icon = R.drawable.ic_settings_about_github
-        )
-    },
-    Setting(context, SettingsWithoutKey.TELEGRAM, R.string.join_telegram_community) {
-        val ctx = LocalContext.current
-        Preference(
-            name = it.title,
-            description = it.description,
-            onClick = {
-                val intent = Intent()
-                intent.data = "https://t.me/FrostKeys".toUri()
-                intent.action = Intent.ACTION_VIEW
-                ctx.startActivity(intent)
-            },
-            icon = R.drawable.ic_telegram
         )
     },
     Setting(context, Settings.PREF_CHECK_FOR_UPDATES, R.string.check_for_updates, R.string.check_for_updates_summary) {

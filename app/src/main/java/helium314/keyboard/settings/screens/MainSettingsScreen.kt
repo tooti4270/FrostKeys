@@ -98,6 +98,7 @@ import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.dialogs.CoversDialog
+import helium314.keyboard.settings.dialogs.GuideDialog
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.initPreview
@@ -215,6 +216,15 @@ fun MainSettingsScreen(
             )
             if (showCovers)
                 CoversDialog(onDismissRequest = { showCovers = false })
+            var showGuide by rememberSaveable { mutableStateOf(false) }
+            Md3ePreference(
+                icon = "menu_book",
+                title = stringResource(R.string.guide_title),
+                description = stringResource(R.string.guide_summary),
+                onClick = { showGuide = true }
+            )
+            if (showGuide)
+                GuideDialog(onDismissRequest = { showGuide = false })
             Md3ePreference(
                 icon = R.drawable.ic_access_point_grid,
                 title = stringResource(R.string.settings_screen_toolbar),
