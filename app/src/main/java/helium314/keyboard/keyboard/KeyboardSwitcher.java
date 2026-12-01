@@ -89,6 +89,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     private FrameLayout mStripContainer;
     private ClipboardHistoryView mClipboardHistoryView;
     private TranslatePanelView mTranslatePanelView;
+    private TranslateMiniBar mTranslateMiniBar;
     private AiWritingToolsView mAiWritingToolsView;
     private AccessPointMenuView mAccessPointMenuView;
     private TextView mFakeToastView;
@@ -998,6 +999,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     @Override
     public void setAlphabetKeyboard() {
         hideTranslatePanel();
+        hideTranslateMiniBar();
         if (mIsSettingAlphabetKeyboard) {
             return;
         }
@@ -1796,6 +1798,7 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     }
 
     public void showTranslatePanel() {
+        hideTranslateMiniBar();
         if (mTranslatePanelView != null) {
             mTranslatePanelView.refreshTheme();
             mTranslatePanelView.setVisibility(View.VISIBLE);
@@ -1805,6 +1808,27 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
     public void hideTranslatePanel() {
         if (mTranslatePanelView != null) {
             mTranslatePanelView.setVisibility(View.GONE);
+        }
+    }
+
+    public TranslateMiniBar getTranslateMiniBar() {
+        return mTranslateMiniBar;
+    }
+
+    public boolean isShowingTranslateMiniBar() {
+        return mTranslateMiniBar != null && mTranslateMiniBar.getVisibility() == View.VISIBLE;
+    }
+
+    public void showTranslateMiniBar() {
+        if (mTranslateMiniBar != null) {
+            mTranslateMiniBar.refreshTheme();
+            mTranslateMiniBar.setVisibility(View.VISIBLE);
+        }
+    }
+
+    public void hideTranslateMiniBar() {
+        if (mTranslateMiniBar != null) {
+            mTranslateMiniBar.setVisibility(View.GONE);
         }
     }
 
@@ -1917,6 +1941,16 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM);
         mCurrentInputView.addView(mTranslatePanelView, translatePanelParams);
+
+        // Parwani: slim quick-translate bar over the suggestion strip, shown
+        // when text is selected or a sentence is finished.
+        mTranslateMiniBar = new TranslateMiniBar(mThemeContext);
+        mTranslateMiniBar.setVisibility(View.GONE);
+        final FrameLayout.LayoutParams miniBarParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP);
+        mCurrentInputView.addView(mTranslateMiniBar, miniBarParams);
 
         if (mMainKeyboardFrame instanceof ViewGroup) {
             ((ViewGroup) mMainKeyboardFrame).setLayoutTransition(null);

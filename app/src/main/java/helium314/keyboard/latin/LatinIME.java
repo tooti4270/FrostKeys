@@ -53,6 +53,7 @@ import helium314.keyboard.event.HapticEvent;
 import helium314.keyboard.keyboard.KeyboardActionListener;
 import helium314.keyboard.keyboard.KeyboardActionListenerImpl;
 import helium314.keyboard.keyboard.TranslatePanelView;
+import helium314.keyboard.keyboard.TranslateQuickBar;
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView;
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
@@ -1561,6 +1562,10 @@ public class LatinIME extends InputMethodService implements
                             || (oldSelEnd != newSelEnd && oldSelStart == newSelStart)))
                 return;
             mKeyboardSwitcher.requestUpdatingShiftState(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+        }
+        // Parwani: quick-translate bar + live mode for the translate panel.
+        if (isInputViewShown()) {
+            TranslateQuickBar.INSTANCE.onSelectionChanged(this, newSelStart, newSelEnd);
         }
     }
 
