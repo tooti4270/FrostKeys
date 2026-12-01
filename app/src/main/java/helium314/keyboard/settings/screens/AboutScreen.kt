@@ -27,6 +27,8 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.settings.DebugSettings
 import helium314.keyboard.latin.settings.Defaults
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.ParwaniUpdater
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SpannableStringUtils
 import helium314.keyboard.latin.utils.getActivity
@@ -35,6 +37,7 @@ import helium314.keyboard.settings.SettingsContainer
 import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.preferences.Preference
+import helium314.keyboard.settings.preferences.SwitchPreference
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.latin.utils.Theme
@@ -60,6 +63,8 @@ fun AboutScreen(
         SettingsWithoutKey.GITHUB,
         SettingsWithoutKey.DISCORD,
         SettingsWithoutKey.TELEGRAM,
+        Settings.PREF_CHECK_FOR_UPDATES,
+        SettingsWithoutKey.CHECK_UPDATE,
         SettingsWithoutKey.SAVE_LOG,
     )
     SearchSettingsScreen(
@@ -202,6 +207,17 @@ fun createAboutSettings(context: Context) = listOf(
                 ctx.startActivity(intent)
             },
             icon = R.drawable.ic_telegram
+        )
+    },
+    Setting(context, Settings.PREF_CHECK_FOR_UPDATES, R.string.check_for_updates, R.string.check_for_updates_summary) {
+        SwitchPreference(it, Defaults.PREF_CHECK_FOR_UPDATES)
+    },
+    Setting(context, SettingsWithoutKey.CHECK_UPDATE, R.string.check_update_now) { setting ->
+        val ctx = LocalContext.current
+        Preference(
+            name = setting.title,
+            description = setting.description,
+            onClick = { ctx.getActivity()?.let { ParwaniUpdater.check(it, manual = true) } }
         )
     },
     Setting(context, SettingsWithoutKey.SAVE_LOG, R.string.save_log) { setting ->

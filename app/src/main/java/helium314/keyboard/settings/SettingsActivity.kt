@@ -39,6 +39,7 @@ import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
+import helium314.keyboard.latin.utils.ParwaniUpdater
 import helium314.keyboard.latin.utils.ExecutorUtils
 import helium314.keyboard.latin.utils.GestureDataGatheringSettings
 import helium314.keyboard.latin.utils.JniUtils
@@ -93,6 +94,13 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
             KeyboardIconsSet.instance.loadIcons(this) // otherwise we may crash when displaying toolbar keys
 
         settingsContainer = SettingsContainer(this)
+
+        // Parwani: optional automatic update check when settings open (off by default).
+        if (DeviceProtectedUtils.getSharedPreferences(this)
+                .getBoolean(Settings.PREF_CHECK_FOR_UPDATES, false)
+        ) {
+            ParwaniUpdater.check(this, manual = false)
+        }
 
         val spellchecker = intent?.getBooleanExtra("spellchecker", false) ?: false
 

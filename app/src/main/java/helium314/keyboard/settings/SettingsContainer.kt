@@ -80,6 +80,7 @@ object SettingsWithoutKey {
     const val DISCORD = "discord"
     const val TELEGRAM = "telegram"
     const val SAVE_LOG = "save_log"
+    const val CHECK_UPDATE = "check_update"
     const val BACKUP_RESTORE = "backup_restore"
     const val DEBUG_SETTINGS = "screen_debug"
     const val LOAD_GESTURE_LIB = "load_gesture_library"
