@@ -1949,18 +1949,21 @@ public class LatinIME extends InputMethodService implements
         final int replaceLength = deleteLength;
         panel.setOnInsert(result -> {
             final InputConnection ic = getCurrentInputConnection();
-            if (ic == null) {
-                return;
+            if (ic != null) {
+                ic.beginBatchEdit();
+                if (!replaceSelection && replaceLength > 0) {
+                    ic.deleteSurroundingText(replaceLength, 0);
+                }
+                ic.commitText(result, 1);
+                ic.endBatchEdit();
+                KeyboardSwitcher.getInstance().hideTranslatePanel();
             }
-            ic.beginBatchEdit();
-            if (!replaceSelection && replaceLength > 0) {
-                ic.deleteSurroundingText(replaceLength, 0);
-            }
-            ic.commitText(result, 1);
-            ic.endBatchEdit();
-            KeyboardSwitcher.getInstance().hideTranslatePanel();
+            return Unit.INSTANCE;
         });
-        panel.setOnClose(() -> KeyboardSwitcher.getInstance().hideTranslatePanel());
+        panel.setOnClose(() -> {
+            KeyboardSwitcher.getInstance().hideTranslatePanel();
+            return Unit.INSTANCE;
+        });
         switcher.showTranslatePanel();
         panel.translate(source);
     }
