@@ -99,6 +99,8 @@
     <string name="language_switch_key_switch_both">Switch both</string>
     <!-- Option to show language switch key -->
     <string name="show_language_switch_key">Language switch key</string>
+    <string name="show_zwnj_key">Show ZWNJ key</string>
+    <string name="show_zwnj_key_summary">Show the half-space (ZWNJ) key next to the space bar</string>
     <!-- Option for setting whether language switch key should switch internal layouts only, or also to other keyboards -->
     <string name="language_switch_key_behavior">Language switch key behavior</string>
     <!-- Option to show shortcut key to emoji palettes -->

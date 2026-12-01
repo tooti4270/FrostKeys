@@ -16,6 +16,8 @@
     <string name="enable_split_keyboard">کیبورد دو تکه</string>
     <string name="language_switch_key_switch_input_method">رفتن به کیبوردهای دیگه</string>
     <string name="show_language_switch_key">دکمهٔ عوض‌کردن زبان</string>
+    <string name="show_zwnj_key">نمایش کلید نیم‌فاصله</string>
+    <string name="show_zwnj_key_summary">کلید نیم‌فاصله کنار دکمهٔ فاصله نشون داده بشه</string>
     <string name="abbreviation_unit_milliseconds">"%s میلی‌ثانیه"</string>
     <string name="settings_system_default">"پیش‌فرض سیستم"</string>
     <string name="use_contacts_dict_summary">برای پیشنهاد و درست‌کردن کلمه‌ها، از اسم مخاطب‌ها استفاده بشه</string>
