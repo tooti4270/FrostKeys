@@ -194,18 +194,6 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             }
         }
         if (partner == 0) return codePoint
-        // Context check: only swap when the character actually sitting before
-        // the cursor is the first tap's letter. If the user moved the cursor
-        // (field switch, tap elsewhere) within the window, deleting would eat
-        // an unrelated character.
-        val ic = latinIME.currentInputConnection
-        if (ic != null) {
-            val before = ic.getTextBeforeCursor(1, 0)
-            if (before.isNullOrEmpty() || before[before.length - 1].code != codePoint) {
-                lastPairCode = 0
-                return codePoint
-            }
-        }
         lastPairCode = 0
         onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
         return partner
