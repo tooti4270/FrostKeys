@@ -83,6 +83,7 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         helium314.keyboard.latin.utils.ParwaniReleaseDefaults.applyIfNeeded(this)
+        helium314.keyboard.latin.utils.ParwaniHintFix.applyIfNeeded(this)
         super.onCreate(savedInstanceState)
         if (Settings.getValues() == null) {
             val inputAttributes = InputAttributes(EditorInfo(), false, packageName)

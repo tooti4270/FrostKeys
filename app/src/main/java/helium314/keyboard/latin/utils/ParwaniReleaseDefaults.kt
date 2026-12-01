@@ -16,6 +16,7 @@ import androidx.core.content.edit
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.settings.dialogs.COVERS
 import helium314.keyboard.settings.dialogs.PREF_APPLIED_COVER
 
@@ -56,6 +57,32 @@ object ParwaniReleaseDefaults {
             prefs.edit { putBoolean(MARKER, true) }
         } catch (e: Exception) {
             // Defaults are a first-run nicety; never break IME startup.
+        }
+    }
+}
+
+/**
+ * One-time migration for installs created before the hint-source fix:
+ * if the stored hint order is exactly the old upstream default (i.e. the
+ * user never customized it), replace it with the new default that enables
+ * language_priority, so the Persian pair hints (and double-tap) work.
+ */
+object ParwaniHintFix {
+    private const val MARKER = "parwani_hint_fix_v1"
+    private const val OLD_DEFAULT = "number:true|language_priority:false|layout:true|symbols:true|language:true"
+
+    @JvmStatic
+    fun applyIfNeeded(context: Context) {
+        try {
+            val prefs = context.prefs()
+            if (prefs.getBoolean(MARKER, false)) return
+            val stored = prefs.getString(Settings.PREF_POPUP_KEYS_HINT_ORDER, null)
+            if (stored == OLD_DEFAULT) {
+                prefs.edit { putString(Settings.PREF_POPUP_KEYS_HINT_ORDER, Defaults.PREF_POPUP_KEYS_HINT_ORDER) }
+            }
+            prefs.edit { putBoolean(MARKER, true) }
+        } catch (e: Exception) {
+            // Never break startup for a defaults migration.
         }
     }
 }
