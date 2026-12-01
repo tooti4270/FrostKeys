@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.edit
 import helium314.keyboard.keyboard.ColorSetting
+import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
@@ -185,6 +186,7 @@ fun CoversDialog(onDismissRequest: () -> Unit) {
                                         putString(PREF_APPLIED_COVER, cover.id)
                                     }
                                     Settings.clearCachedBackgroundImages()
+                                    KeyboardSwitcher.getInstance().setThemeNeedsReload()
                                     applied = cover.id
                                     Toast.makeText(ctx, R.string.cover_applied, Toast.LENGTH_SHORT).show()
                                 }
@@ -222,7 +224,9 @@ fun CoversDialog(onDismissRequest: () -> Unit) {
                         remove(PREF_APPLIED_COVER)
                     }
                     Settings.clearCachedBackgroundImages()
+                    KeyboardSwitcher.getInstance().setThemeNeedsReload()
                     applied = null
+                    Toast.makeText(ctx, R.string.cover_removed, Toast.LENGTH_SHORT).show()
                 }) { Text(stringResource(R.string.cover_remove)) }
                 TextButton(onClick = onDismissRequest) { Text(stringResource(android.R.string.cancel)) }
             }

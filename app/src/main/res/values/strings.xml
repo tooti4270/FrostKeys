@@ -1332,6 +1332,7 @@ New dictionary:
     <string name="covers_summary">Picture covers with matching key colors</string>
     <string name="covers">Covers</string>
     <string name="cover_remove">Remove cover (default theme)</string>
+    <string name="cover_removed">Cover removed</string>
     <string name="cover_applied">Cover applied</string>
     <string name="cover_black_stone">Black Stone</string>
     <string name="cover_gold_classic">Classic Gold</string>

@@ -721,6 +721,7 @@
     <string name="covers_summary">پوشش‌های عکسی با رنگ دکمه‌های هماهنگ</string>
     <string name="covers">پوشش‌ها</string>
     <string name="cover_remove">حذف پوشش (تم پیش‌فرض)</string>
+    <string name="cover_removed">پوشش حذف شد</string>
     <string name="cover_applied">پوشش اعمال شد</string>
     <string name="cover_black_stone">سنگ سیاه</string>
     <string name="cover_gold_classic">طلای کلاسیک</string>
