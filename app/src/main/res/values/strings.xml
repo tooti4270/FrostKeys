@@ -458,6 +458,7 @@
     <string name="guide_title">Complete guide</string>
     <string name="guide_summary">Learn every part step by step, with pictures</string>
     <string name="about_developer">Developed by Ali</string>
+    <string name="about_telegram">Telegram</string>
     <string name="guide_s1_title">Persian typing and hidden letters</string>
     <string name="guide_s1_body">1. Some letters are hidden under another key. For example, «غ» hides under «ع».\n2. To type it, hold your finger on «ع»; you will see «غ» — pick it.\n3. Faster way: tap «ع» twice quickly and it becomes «غ». (You can turn this on or off in Settings, then Advanced.)\n4. The other pairs: ص becomes ض, ط becomes ظ, د becomes ذ, ر becomes ز, ز becomes ژ.\n5. Words are suggested above the keyboard; tap one and it is typed for you.</string>
     <string name="guide_s2_title">Switching language (Persian and English)</string>

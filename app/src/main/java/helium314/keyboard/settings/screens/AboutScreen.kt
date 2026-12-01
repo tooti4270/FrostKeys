@@ -62,6 +62,7 @@ fun AboutScreen(
         R.string.settings_category_links,
         SettingsWithoutKey.LICENSE,
         SettingsWithoutKey.GITHUB,
+        SettingsWithoutKey.TELEGRAM,
         R.string.settings_category_tools,
         SettingsWithoutKey.HIDDEN_FEATURES,
         SettingsWithoutKey.SAVE_LOG,
@@ -150,6 +151,20 @@ fun createAboutSettings(context: Context) = listOf(
                 ctx.startActivity(intent)
             },
             icon = R.drawable.ic_settings_about_github
+        )
+    },
+    Setting(context, SettingsWithoutKey.TELEGRAM, R.string.about_telegram) {
+        val ctx = LocalContext.current
+        Preference(
+            name = it.title,
+            description = "@Ali_TitanX",
+            onClick = {
+                val intent = Intent()
+                intent.data = "https://t.me/Ali_TitanX".toUri()
+                intent.action = Intent.ACTION_VIEW
+                ctx.startActivity(intent)
+            },
+            icon = R.drawable.ic_telegram
         )
     },
     Setting(context, Settings.PREF_CHECK_FOR_UPDATES, R.string.check_for_updates, R.string.check_for_updates_summary) {
