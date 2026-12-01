@@ -126,8 +126,8 @@
     <string name="prefs_long_press_keyboard_to_change_lang">عوض‌کردن کیبورد با دکمهٔ فاصله</string>
     <string name="delete_swipe">پاک‌کردن با کشیدن</string>
     <string name="delete_swipe_summary">از روی دکمهٔ پاک‌کردن بکش تا یه تیکهٔ بزرگ از متن با هم انتخاب و پاک بشه</string>
-    <string name="incognito">حالت خصوصی همیشگی</string>
-    <string name="prefs_force_incognito_mode_summary">کلمه‌های جدید یاد گرفته نشه</string>
+    <string name="incognito">حالت نا‌شناس اجباری</string>
+    <string name="prefs_force_incognito_mode_summary">غیرفعال کردن یادگیری کلمات جدید</string>
     <string name="autospace_after_punctuation">فاصلهٔ خودکار بعد از نشانه‌ها</string>
     <string name="autospace_after_punctuation_summary">موقع شروع یه کلمهٔ جدید، بعد از نشانه‌ها خودکار فاصله گذاشته بشه</string>
     <string name="prefs_keyboard_height_scale">اندازهٔ ارتفاع کیبورد</string>
