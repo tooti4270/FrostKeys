@@ -149,6 +149,7 @@ class AccessPointMenuView @JvmOverloads constructor(
                 }
                 if (code != helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.CLIPBOARD &&
                     code != helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.AI_TOOLS &&
+                    code != helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.TRANSLATE &&
                     code != helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.EMOJI &&
                     code != helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.NUMPAD &&
                     code != helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.GIFS &&
