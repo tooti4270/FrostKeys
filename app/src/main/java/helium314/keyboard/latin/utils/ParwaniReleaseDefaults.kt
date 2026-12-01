@@ -68,21 +68,33 @@ object ParwaniReleaseDefaults {
  * language_priority, so the Persian pair hints (and double-tap) work.
  */
 object ParwaniHintFix {
-    private const val MARKER = "parwani_hint_fix_v1"
-    private const val OLD_DEFAULT = "number:true|language_priority:false|layout:true|symbols:true|language:true"
+    private const val MARKER = "parwani_hint_fix_v2"
 
     @JvmStatic
     fun applyIfNeeded(context: Context) {
         try {
             val prefs = context.prefs()
             if (prefs.getBoolean(MARKER, false)) return
-            val stored = prefs.getString(Settings.PREF_POPUP_KEYS_HINT_ORDER, null)
-            if (stored == OLD_DEFAULT) {
-                prefs.edit { putString(Settings.PREF_POPUP_KEYS_HINT_ORDER, Defaults.PREF_POPUP_KEYS_HINT_ORDER) }
-            }
+            fix(prefs, Settings.PREF_POPUP_KEYS_HINT_ORDER)
+            fix(prefs, Settings.PREF_POPUP_KEYS_ORDER)
             prefs.edit { putBoolean(MARKER, true) }
         } catch (e: Exception) {
             // Never break startup for a defaults migration.
         }
+    }
+
+    // Force-enable the language_priority source in a stored order string:
+    // the Persian pair letters (غ on ع, ض on ص, ...) live in the locale file,
+    // which is loaded as priority popup keys. Without this source the keys
+    // show no pair hints and double-tap finds no partner, no matter what the
+    // (possibly stale) stored string says.
+    private fun fix(prefs: android.content.SharedPreferences, key: String) {
+        val stored = prefs.getString(key, null) ?: return
+        val entries = stored.split("|").map { entry ->
+            val kv = entry.split(":", limit = 2)
+            if (kv.size == 2 && kv[0] == "language_priority") "language_priority:true" else entry
+        }
+        val fixed = entries.joinToString("|")
+        if (fixed != stored) prefs.edit { putString(key, fixed) }
     }
 }
