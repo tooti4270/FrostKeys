@@ -5,20 +5,37 @@
 
 package helium314.keyboard.keyboard
 
+import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.PopupMenu
+import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.ContextCompat
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
@@ -28,15 +45,21 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
 
-/** Shared translation engine: the free Google Translate endpoint. */
+/** Shared translation engine: the free Google Translate endpoint.
+ *  Only the newest request matters: queued (not yet running) requests are
+ *  cancelled when a newer one arrives, so live typing cannot build a backlog. */
 object TranslateEngine {
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var pending: Future<*>? = null
 
     fun translate(text: String, sourceLang: String, targetLang: String, callback: (String?) -> Unit) {
-        executor.execute {
+        pending?.cancel(false)
+        pending = executor.submit {
             var translated: String? = null
             try {
                 val url = URL(
@@ -46,7 +69,7 @@ object TranslateEngine {
                 val connection = url.openConnection() as HttpURLConnection
                 connection.connectTimeout = 8000
                 connection.readTimeout = 8000
-                connection.setRequestProperty("User-Agent", "Parwani")
+                connection.setRequestProperty("User-Agent", "ParWani Type")
                 val body = connection.inputStream.bufferedReader().use { it.readText() }
                 connection.disconnect()
                 val segments = JSONArray(body).getJSONArray(0)
@@ -69,6 +92,9 @@ object TranslateEngine {
 object TranslateLangs {
     val codes = listOf("fa", "en", "ar", "tr", "de", "ru", "fr", "es")
 
+    /** Hard cap so the GET request stays well below URL length limits. */
+    const val MAX_TEXT = 450
+
     fun nameRes(code: String) = when (code) {
         "auto" -> R.string.translate_lang_auto
         "fa" -> R.string.translate_lang_fa
@@ -86,7 +112,26 @@ object TranslateLangs {
 
     fun storedTarget(prefs: SharedPreferences) = prefs.getString("translate_dst_lang", "") ?: ""
 
-    fun detect(text: String) = if (text.any { it in '؀'..'ۿ' }) "fa" else "en"
+    /** Arabic-script detection that separates Arabic from Persian by their
+     *  distinctive letters (Arabic ي ك ة ى vs Persian گ چ پ ژ ی ک). */
+    fun detect(text: String): String {
+        var arabic = false
+        var persian = false
+        var arabicScript = false
+        for (c in text) {
+            when (c) {
+                'ي', 'ك', 'ة', 'ى', 'إ', 'ؤ' -> arabic = true
+                'گ', 'چ', 'پ', 'ژ', 'ی', 'ک' -> persian = true
+            }
+            if (c in '؀'..'ۿ') arabicScript = true
+        }
+        return when {
+            persian && !arabic -> "fa"
+            arabic && !persian -> "ar"
+            arabicScript -> "fa"
+            else -> "en"
+        }
+    }
 
     /** Resolves the effective (source, target) pair for [text]. */
     fun resolve(prefs: SharedPreferences, text: String): Pair<String, String> {
@@ -97,9 +142,55 @@ object TranslateLangs {
             else if (src == "fa") "en" else "fa"
         return src to dst
     }
+
+    /** Languages ordered with the most-used ones first (Ali's idea 2). */
+    fun orderedCodes(context: Context, includeAuto: Boolean): List<String> {
+        val usage = TranslateUsage.map(context)
+        val sorted = codes.sortedByDescending { usage[it] ?: 0 }
+        return if (includeAuto) listOf("auto") + sorted else sorted
+    }
+
+    fun localeTag(code: String) = when (code) {
+        "fa" -> "fa-IR"
+        "en" -> "en-US"
+        "ar" -> "ar-SA"
+        "tr" -> "tr-TR"
+        "de" -> "de-DE"
+        "ru" -> "ru-RU"
+        "fr" -> "fr-FR"
+        "es" -> "es-ES"
+        else -> "en-US"
+    }
 }
 
-/** The last translations, newest first, kept in prefs (max 10). */
+/** Per-language use counts, so frequent languages float to the top. */
+object TranslateUsage {
+    fun map(context: Context): Map<String, Int> {
+        return try {
+            val raw = context.prefs().getString("translate_lang_usage", null) ?: return emptyMap()
+            val obj = JSONObject(raw)
+            val out = HashMap<String, Int>()
+            for (key in obj.keys()) out[key] = obj.optInt(key, 0)
+            out
+        } catch (e: Exception) {
+            emptyMap()
+        }
+    }
+
+    fun bump(context: Context, vararg codes: String) {
+        try {
+            val current = map(context).toMutableMap()
+            for (code in codes) current[code] = (current[code] ?: 0) + 1
+            val obj = JSONObject()
+            for ((k, v) in current) obj.put(k, v)
+            context.prefs().edit().putString("translate_lang_usage", obj.toString()).apply()
+        } catch (e: Exception) {
+            // Usage ordering is a nicety only.
+        }
+    }
+}
+
+/** The last translations, newest first, kept in prefs (max 50). */
 object TranslateHistory {
     data class Entry(val source: String, val result: String, val sourceLang: String, val targetLang: String)
 
@@ -110,7 +201,7 @@ object TranslateHistory {
             list.removeAll { it.source == entry.source && it.targetLang == entry.targetLang }
             list.add(0, entry)
             val array = JSONArray()
-            list.take(10).forEach {
+            list.take(50).forEach {
                 array.put(JSONObject()
                     .put("s", it.source).put("r", it.result)
                     .put("sl", it.sourceLang).put("tl", it.targetLang))
@@ -135,6 +226,77 @@ object TranslateHistory {
     }
 }
 
+/** User-saved phrases for one-tap translation (Ali's idea 6). */
+object TranslatePhrases {
+    fun list(context: Context): List<String> {
+        return try {
+            val raw = context.prefs().getString("translate_phrases", null) ?: return emptyList()
+            val array = JSONArray(raw)
+            (0 until array.length()).map { array.getString(it) }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun add(context: Context, phrase: String) {
+        try {
+            val list = list(context).toMutableList()
+            list.remove(phrase)
+            list.add(0, phrase)
+            save(context, list.take(30))
+        } catch (e: Exception) {
+            // nicety only
+        }
+    }
+
+    fun remove(context: Context, phrase: String) {
+        try {
+            save(context, list(context).filter { it != phrase })
+        } catch (e: Exception) {
+            // nicety only
+        }
+    }
+
+    private fun save(context: Context, phrases: List<String>) {
+        val array = JSONArray()
+        phrases.forEach { array.put(it) }
+        context.prefs().edit().putString("translate_phrases", array.toString()).apply()
+    }
+}
+
+/** Text-to-speech for the translation result (Ali's idea 4). */
+object TranslateSpeech {
+    private var tts: TextToSpeech? = null
+    private var ready = false
+    private var pending: Pair<String, String>? = null
+
+    fun speak(context: Context, text: String, langCode: String): Boolean {
+        val engine = tts
+        if (engine == null) {
+            pending = text to langCode
+            tts = TextToSpeech(context.applicationContext) { status ->
+                ready = status == TextToSpeech.SUCCESS
+                val p = pending
+                pending = null
+                if (ready && p != null) speakNow(p.first, p.second)
+            }
+            return true
+        }
+        if (!ready) return false
+        return speakNow(text, langCode)
+    }
+
+    private fun speakNow(text: String, langCode: String): Boolean {
+        val engine = tts ?: return false
+        val locale = Locale.forLanguageTag(TranslateLangs.localeTag(langCode))
+        val result = engine.setLanguage(locale)
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED)
+            return false
+        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "parwani_translate")
+        return true
+    }
+}
+
 fun Context.copyToClipboard(label: String, text: String) {
     val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
@@ -142,9 +304,11 @@ fun Context.copyToClipboard(label: String, text: String) {
 
 /**
  * Panel shown above the keyboard when the Translate toolbar key is tapped.
- * v2 (Ali approved all 8 ideas, 2026-12-01): selectable languages with the
- * pair remembered, live translation while typing, clear error + retry,
- * translation history, auto-copy, and the quick bar (see TranslateQuickBar).
+ * v3 (Ali approved all 9 ideas, 2026-12-01): tidy card layout, frequent
+ * languages first, direct Replace, read-aloud (TTS), voice input, saved
+ * phrases, conversation mode, full searchable history, quick pair presets.
+ * Insert commits at the cursor; Replace re-reads the current selection /
+ * sentence at tap time, so it can never splice into the wrong span.
  */
 class TranslatePanelView(context: Context) : LinearLayout(context) {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -156,8 +320,12 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
     private val statusView: TextView
     private val retryButton: Button
     private val insertButton: Button
+    private val replaceButton: Button
     private val liveCheck: CheckBox
+    private val conversationCheck: CheckBox
+    private val phrasesContainer: LinearLayout
     private val historyContainer: LinearLayout
+    private val historySearch: EditText
 
     private var sourceText = ""
     private var resultText = ""
@@ -165,8 +333,13 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
     private var targetLang = "fa"
     private var generation = 0
     private var liveRunnable: Runnable? = null
+    private var autoCopyForRun = true
+
+    private var recognizer: SpeechRecognizer? = null
+    private var listening = false
 
     var onInsert: ((String) -> Unit)? = null
+    var onReplace: ((String) -> Unit)? = null
     var onClose: (() -> Unit)? = null
 
     val liveEnabled get() = liveCheck.isChecked
@@ -177,24 +350,15 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
         setPadding(pad, dp(10), pad, pad)
         val prefs = context.prefs()
 
+        // header: title + close
         val header = LinearLayout(context)
         header.orientation = HORIZONTAL
         header.gravity = Gravity.CENTER_VERTICAL
         val title = TextView(context)
         title.text = context.getString(R.string.translate_google)
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         title.setTypeface(title.typeface, Typeface.BOLD)
         header.addView(title, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-        sourceChip = Button(context)
-        sourceChip.setOnClickListener { showLanguageMenu(sourceChip, true) }
-        header.addView(sourceChip)
-        val swapButton = Button(context)
-        swapButton.text = context.getString(R.string.translate_swap)
-        swapButton.setOnClickListener { swapLanguages() }
-        header.addView(swapButton)
-        targetChip = Button(context)
-        targetChip.setOnClickListener { showLanguageMenu(targetChip, false) }
-        header.addView(targetChip)
         val closeButton = Button(context)
         closeButton.text = "×"
         closeButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
@@ -202,20 +366,107 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
         header.addView(closeButton)
         addView(header)
 
+        // language row: big chips + swap
+        val langRow = LinearLayout(context)
+        langRow.orientation = HORIZONTAL
+        langRow.gravity = Gravity.CENTER_VERTICAL
+        val langRowParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        langRowParams.topMargin = dp(8)
+        sourceChip = Button(context)
+        sourceChip.setOnClickListener { showLanguageMenu(sourceChip, true) }
+        langRow.addView(sourceChip, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        val swapButton = Button(context)
+        swapButton.text = "⇄"
+        swapButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        swapButton.setOnClickListener { swapLanguages() }
+        langRow.addView(swapButton)
+        targetChip = Button(context)
+        targetChip.setOnClickListener { showLanguageMenu(targetChip, false) }
+        langRow.addView(targetChip, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        addView(langRow, langRowParams)
+
+        // quick pair presets (idea 9)
+        val presetsLabel = smallLabel(R.string.translate_presets)
+        addView(presetsLabel)
+        val presetsRow = LinearLayout(context)
+        presetsRow.orientation = HORIZONTAL
+        for ((src, dst) in listOf("fa" to "en", "fa" to "ar", "en" to "fa", "fa" to "tr")) {
+            val b = Button(context)
+            b.text = "${src.uppercase()} → ${dst.uppercase()}"
+            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            b.setOnClickListener { applyPreset(src, dst) }
+            presetsRow.addView(b, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        }
+        addView(presetsRow)
+
+        // source card: label + text + voice/save row
+        addView(smallLabel(R.string.translate_source_label))
         sourceView = TextView(context)
         sourceView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         sourceView.maxLines = 3
-        val sourceParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        sourceParams.topMargin = dp(8)
-        addView(sourceView, sourceParams)
+        sourceView.setPadding(dp(10), dp(8), dp(10), dp(8))
+        addView(sourceView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        val sourceActions = LinearLayout(context)
+        sourceActions.orientation = HORIZONTAL
+        val voiceButton = Button(context)
+        voiceButton.text = "🎤 " + context.getString(R.string.translate_voice)
+        voiceButton.setOnClickListener { toggleVoiceInput() }
+        sourceActions.addView(voiceButton)
+        val savePhraseButton = Button(context)
+        savePhraseButton.text = "＋ " + context.getString(R.string.translate_add_phrase)
+        savePhraseButton.setOnClickListener {
+            val text = sourceText.trim()
+            if (text.isNotEmpty()) {
+                TranslatePhrases.add(context, text)
+                refreshPhrases()
+                Toast.makeText(context, R.string.translate_phrase_saved, Toast.LENGTH_SHORT).show()
+            }
+        }
+        sourceActions.addView(savePhraseButton)
+        addView(sourceActions)
 
+        // result card: label + text + actions
+        addView(smallLabel(R.string.translate_result_label))
         resultView = TextView(context)
         resultView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         resultView.maxLines = 4
-        val resultParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        resultParams.topMargin = dp(6)
-        addView(resultView, resultParams)
+        resultView.setPadding(dp(10), dp(8), dp(10), dp(8))
+        addView(resultView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        val actions = LinearLayout(context)
+        actions.orientation = HORIZONTAL
+        insertButton = Button(context)
+        insertButton.text = context.getString(R.string.translate_insert)
+        insertButton.isEnabled = false
+        insertButton.setOnClickListener {
+            if (resultText.isNotEmpty()) onInsert?.invoke(resultText)
+        }
+        actions.addView(insertButton, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        replaceButton = Button(context)
+        replaceButton.text = context.getString(R.string.translate_replace)
+        replaceButton.isEnabled = false
+        replaceButton.setOnClickListener {
+            if (resultText.isNotEmpty()) onReplace?.invoke(resultText)
+        }
+        actions.addView(replaceButton, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        val copyButton = Button(context)
+        copyButton.text = context.getString(android.R.string.copy)
+        copyButton.setOnClickListener {
+            if (resultText.isNotEmpty()) {
+                context.copyToClipboard("translation", resultText)
+                statusView.text = context.getString(R.string.translate_copied)
+            }
+        }
+        actions.addView(copyButton, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        val speakButton = Button(context)
+        speakButton.text = "🔊 " + context.getString(R.string.translate_speak)
+        speakButton.setOnClickListener {
+            if (resultText.isNotEmpty() && !TranslateSpeech.speak(context, resultText, targetLang))
+                Toast.makeText(context, R.string.translate_tts_unavailable, Toast.LENGTH_SHORT).show()
+        }
+        actions.addView(speakButton, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        addView(actions)
 
+        // status + retry
         val statusRow = LinearLayout(context)
         statusRow.orientation = HORIZONTAL
         statusRow.gravity = Gravity.CENTER_VERTICAL
@@ -225,75 +476,117 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
         retryButton = Button(context)
         retryButton.text = context.getString(R.string.translate_retry)
         retryButton.visibility = GONE
-        retryButton.setOnClickListener { runTranslation() }
+        retryButton.setOnClickListener { runTranslation(autoCopy = autoCopyPref()) }
         statusRow.addView(retryButton)
         addView(statusRow)
 
-        val actions = LinearLayout(context)
-        actions.orientation = HORIZONTAL
-        insertButton = Button(context)
-        insertButton.text = context.getString(R.string.translate_insert)
-        insertButton.isEnabled = false
-        insertButton.setOnClickListener {
-            if (resultText.isNotEmpty()) onInsert?.invoke(resultText)
-        }
-        actions.addView(insertButton)
-        val copyButton = Button(context)
-        copyButton.text = context.getString(android.R.string.copy)
-        copyButton.setOnClickListener {
-            if (resultText.isNotEmpty()) {
-                context.copyToClipboard("translation", resultText)
-                statusView.text = context.getString(R.string.translate_copied)
-            }
-        }
-        actions.addView(copyButton)
-        addView(actions)
-
-        val options = LinearLayout(context)
-        options.orientation = HORIZONTAL
+        // options: two tidy rows
+        val options1 = LinearLayout(context)
+        options1.orientation = HORIZONTAL
         liveCheck = CheckBox(context)
         liveCheck.text = context.getString(R.string.translate_live)
         liveCheck.isChecked = prefs.getBoolean("translate_live", false)
         liveCheck.setOnCheckedChangeListener { _, checked ->
             prefs.edit().putBoolean("translate_live", checked).apply()
         }
-        options.addView(liveCheck)
+        options1.addView(liveCheck, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        conversationCheck = CheckBox(context)
+        conversationCheck.text = context.getString(R.string.translate_conversation)
+        conversationCheck.isChecked = prefs.getBoolean("translate_conversation", false)
+        conversationCheck.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean("translate_conversation", checked).apply()
+        }
+        options1.addView(conversationCheck, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        addView(options1)
+        val options2 = LinearLayout(context)
+        options2.orientation = HORIZONTAL
         val autoCopyCheck = CheckBox(context)
         autoCopyCheck.text = context.getString(R.string.translate_auto_copy)
-        autoCopyCheck.isChecked = prefs.getBoolean("translate_auto_copy", true)
+        autoCopyCheck.isChecked = autoCopyPref()
         autoCopyCheck.setOnCheckedChangeListener { _, checked ->
             prefs.edit().putBoolean("translate_auto_copy", checked).apply()
         }
-        options.addView(autoCopyCheck)
+        options2.addView(autoCopyCheck, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         val quickBarCheck = CheckBox(context)
         quickBarCheck.text = context.getString(R.string.translate_quick_bar)
         quickBarCheck.isChecked = prefs.getBoolean("translate_quick_bar", true)
         quickBarCheck.setOnCheckedChangeListener { _, checked ->
             prefs.edit().putBoolean("translate_quick_bar", checked).apply()
         }
-        options.addView(quickBarCheck)
-        addView(options)
+        options2.addView(quickBarCheck, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        addView(options2)
 
+        // scrollable area: saved phrases + full searchable history
+        val scroll = ScrollView(context)
+        val scrollParams = LayoutParams(LayoutParams.MATCH_PARENT, dp(150))
+        scrollParams.topMargin = dp(6)
+        val scrollContent = LinearLayout(context)
+        scrollContent.orientation = VERTICAL
+        val phrasesTitle = TextView(context)
+        phrasesTitle.text = context.getString(R.string.translate_phrases)
+        phrasesTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        phrasesTitle.setTypeface(phrasesTitle.typeface, Typeface.BOLD)
+        scrollContent.addView(phrasesTitle)
+        phrasesContainer = LinearLayout(context)
+        phrasesContainer.orientation = VERTICAL
+        scrollContent.addView(phrasesContainer)
         val historyTitle = TextView(context)
         historyTitle.text = context.getString(R.string.translate_history)
         historyTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-        val historyTitleParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        historyTitleParams.topMargin = dp(8)
-        addView(historyTitle, historyTitleParams)
+        historyTitle.setTypeface(historyTitle.typeface, Typeface.BOLD)
+        val htParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        htParams.topMargin = dp(8)
+        scrollContent.addView(historyTitle, htParams)
+        historySearch = EditText(context)
+        historySearch.hint = context.getString(R.string.translate_search_history)
+        historySearch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        historySearch.setSingleLine(true)
+        historySearch.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) { refreshHistory() }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        scrollContent.addView(historySearch)
         historyContainer = LinearLayout(context)
         historyContainer.orientation = VERTICAL
-        addView(historyContainer)
+        scrollContent.addView(historyContainer)
+        scroll.addView(scrollContent)
+        addView(scroll, scrollParams)
 
         refreshTheme()
         updateChips()
     }
+
+    private fun smallLabel(res: Int): TextView {
+        val label = TextView(context)
+        label.text = context.getString(res)
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        label.setTypeface(label.typeface, Typeface.BOLD)
+        val params = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        params.topMargin = dp(8)
+        label.layoutParams = params
+        return label
+    }
+
+    private fun autoCopyPref() = context.prefs().getBoolean("translate_auto_copy", true)
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     fun refreshTheme() {
         try {
             val colors = KeyboardTheme.getColorsForCurrentTheme(context)
-            setBackgroundColor(colors.get(ColorType.MAIN_BACKGROUND))
+            val bg = GradientDrawable()
+            bg.cornerRadius = dp(18).toFloat()
+            bg.setColor(colors.get(ColorType.MAIN_BACKGROUND))
+            background = bg
+            val card = GradientDrawable()
+            card.cornerRadius = dp(12).toFloat()
+            card.setColor(colors.get(ColorType.KEY_BACKGROUND))
+            sourceView.background = card
+            val card2 = GradientDrawable()
+            card2.cornerRadius = dp(12).toFloat()
+            card2.setColor(colors.get(ColorType.KEY_BACKGROUND))
+            resultView.background = card2
             val textColor = colors.get(ColorType.KEY_TEXT)
             sourceView.setTextColor(textColor)
             resultView.setTextColor(textColor)
@@ -313,7 +606,7 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
 
     private fun showLanguageMenu(anchor: Button, isSource: Boolean) {
         val menu = PopupMenu(context, anchor)
-        val codes = if (isSource) listOf("auto") + TranslateLangs.codes else TranslateLangs.codes
+        val codes = TranslateLangs.orderedCodes(context, includeAuto = isSource)
         codes.forEachIndexed { index, code ->
             menu.menu.add(0, index, index, context.getString(TranslateLangs.nameRes(code)))
         }
@@ -331,38 +624,62 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
             sourceLang = resolved.first
             targetLang = resolved.second
             updateChips()
-            runTranslation()
+            runTranslation(autoCopy = autoCopyPref())
             true
         }
         menu.show()
     }
 
+    private fun applyPreset(src: String, dst: String) {
+        val prefs = context.prefs()
+        prefs.edit()
+            .putString("translate_src_lang", src)
+            .putString("translate_dst_lang", dst)
+            .apply()
+        sourceLang = src
+        targetLang = dst
+        updateChips()
+        runTranslation(autoCopy = autoCopyPref())
+    }
+
     /** Shows the panel content for [text] and starts translating it. */
     fun translate(text: String) {
-        sourceText = text
+        val capped = text.take(TranslateLangs.MAX_TEXT)
+        sourceText = capped
         resultText = ""
         resultView.text = ""
-        sourceView.text = text
+        sourceView.text = capped
         insertButton.isEnabled = false
+        replaceButton.isEnabled = false
         retryButton.visibility = GONE
-        val resolved = TranslateLangs.resolve(context.prefs(), text)
+        val resolved = TranslateLangs.resolve(context.prefs(), capped)
         sourceLang = resolved.first
         targetLang = resolved.second
         updateChips()
+        refreshPhrases()
         refreshHistory()
-        if (text.isEmpty()) {
+        if (capped.isEmpty()) {
             statusView.text = context.getString(R.string.translate_empty)
             return
         }
-        runTranslation()
+        runTranslation(autoCopy = autoCopyPref())
     }
 
-    /** Live mode: retranslates as the user keeps typing (debounced). */
+    /** Live mode: retranslates as the user keeps typing (debounced).
+     *  Live results never touch the clipboard (audit fix). */
     fun liveUpdate(text: String) {
         if (!liveEnabled || text == sourceText) return
         liveRunnable?.let { mainHandler.removeCallbacks(it) }
         val runnable = Runnable {
-            if (liveEnabled) translate(text)
+            if (liveEnabled) {
+                sourceText = text.take(TranslateLangs.MAX_TEXT)
+                sourceView.text = sourceText
+                val resolved = TranslateLangs.resolve(context.prefs(), sourceText)
+                sourceLang = resolved.first
+                targetLang = resolved.second
+                updateChips()
+                runTranslation(autoCopy = false)
+            }
         }
         liveRunnable = runnable
         mainHandler.postDelayed(runnable, 700)
@@ -384,12 +701,42 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
             resultView.text = ""
         }
         updateChips()
-        runTranslation()
+        runTranslation(autoCopy = autoCopyPref())
+    }
+
+    private fun refreshPhrases() {
+        phrasesContainer.removeAllViews()
+        for (phrase in TranslatePhrases.list(context)) {
+            val row = LinearLayout(context)
+            row.orientation = HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            val text = TextView(context)
+            text.text = phrase
+            text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            text.maxLines = 1
+            text.setOnClickListener { translate(phrase) }
+            row.addView(text, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            val del = TextView(context)
+            del.text = "×"
+            del.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            del.setPadding(dp(8), dp(2), dp(8), dp(2))
+            del.setOnClickListener {
+                TranslatePhrases.remove(context, phrase)
+                refreshPhrases()
+            }
+            row.addView(del)
+            phrasesContainer.addView(row)
+        }
     }
 
     private fun refreshHistory() {
         historyContainer.removeAllViews()
-        for (entry in TranslateHistory.list(context).take(3)) {
+        val filter = historySearch.text?.toString()?.trim().orEmpty()
+        val entries = TranslateHistory.list(context).filter {
+            filter.isEmpty() || it.source.contains(filter, ignoreCase = true) ||
+                it.result.contains(filter, ignoreCase = true)
+        }
+        for (entry in entries) {
             val row = TextView(context)
             row.text = "${entry.source} → ${entry.result}"
             row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -409,21 +756,24 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
                 targetLang = entry.targetLang
                 statusView.text = ""
                 insertButton.isEnabled = true
+                replaceButton.isEnabled = true
                 updateChips()
             }
             historyContainer.addView(row)
         }
     }
 
-    private fun runTranslation() {
+    private fun runTranslation(autoCopy: Boolean) {
         val text = sourceText
         if (text.isEmpty()) return
+        autoCopyForRun = autoCopy
         val gen = ++generation
         val sl = sourceLang
         val tl = targetLang
         statusView.text = context.getString(R.string.translate_loading)
         retryButton.visibility = GONE
         insertButton.isEnabled = false
+        replaceButton.isEnabled = false
         TranslateEngine.translate(text, sl, tl) { result ->
             if (gen != generation) return@translate
             if (result == null) {
@@ -434,22 +784,93 @@ class TranslatePanelView(context: Context) : LinearLayout(context) {
                 resultView.text = result
                 statusView.text = ""
                 insertButton.isEnabled = true
+                replaceButton.isEnabled = true
+                TranslateUsage.bump(context, sl, tl)
                 TranslateHistory.add(context,
                     TranslateHistory.Entry(text, result, sl, tl))
                 refreshHistory()
-                if (context.prefs().getBoolean("translate_auto_copy", true)) {
+                if (autoCopyForRun && autoCopyPref()) {
                     context.copyToClipboard("translation", result)
                     statusView.text = context.getString(R.string.translate_copied)
                 }
             }
         }
     }
+
+    // ---- voice input (idea 5) ----
+
+    private fun toggleVoiceInput() {
+        if (listening) {
+            recognizer?.stopListening()
+            listening = false
+            return
+        }
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(context, R.string.translate_mic_permission, Toast.LENGTH_LONG).show()
+            try {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                intent.data = Uri.parse("package:" + context.packageName)
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                // The toast already explains what to do.
+            }
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+            Toast.makeText(context, R.string.translate_error, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val storedSrc = TranslateLangs.storedSource(context.prefs())
+        val langCode = if (storedSrc == "auto") TranslateLangs.detect(sourceText) else storedSrc
+        val rec = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also { recognizer = it }
+        rec.setRecognitionListener(object : RecognitionListener {
+            override fun onResults(results: Bundle?) {
+                listening = false
+                val text = results
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()
+                if (!text.isNullOrBlank()) translate(text)
+            }
+            override fun onError(error: Int) {
+                listening = false
+                statusView.text = context.getString(R.string.translate_error)
+            }
+            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() { listening = false }
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, TranslateLangs.localeTag(langCode))
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        listening = true
+        statusView.text = context.getString(R.string.translate_listening)
+        rec.startListening(intent)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        try {
+            recognizer?.destroy()
+        } catch (e: Exception) {
+            // already gone
+        }
+        recognizer = null
+        listening = false
+    }
 }
 
 /**
  * Slim translation bar shown in place of the suggestion strip when text is
- * selected or a sentence is finished (Ali's ideas 3 + 7). Tap the result to
- * insert it in place of the selection / sentence.
+ * selected or a sentence is finished. Tap the result to insert it in place
+ * of the selection / sentence. In conversation mode it also offers the
+ * sentence still being typed.
  */
 class TranslateMiniBar(context: Context) : LinearLayout(context) {
     private val resultView: TextView
@@ -508,24 +929,25 @@ class TranslateMiniBar(context: Context) : LinearLayout(context) {
 
 /**
  * Drives the quick bar + the panel's live mode from LatinIME selection
- * updates. Selection mode wins; otherwise a just-finished sentence is
- * offered. Dismissed or inserted texts are not offered again.
+ * updates. Audit fixes applied in v3: a shown offer is marked handled (no
+ * endless re-triggering), history and auto-copy happen only when the user
+ * actually inserts, and the insert span is re-read at tap time with the
+ * trailing punctuation preserved.
  */
 object TranslateQuickBar {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingRunnable: Runnable? = null
     private var generation = 0
     private var lastHandledText = ""
-    private var insertAction: (() -> Unit)? = null
+
+    private data class Span(val text: String, val spanLength: Int, val trailingPunct: String)
 
     fun onSelectionChanged(ime: LatinIME, newSelStart: Int, newSelEnd: Int) {
         val switcher = KeyboardSwitcher.getInstance()
         val panel = switcher.getTranslatePanelView()
         if (switcher.isShowingTranslatePanel() && panel != null) {
-            // Live mode for the open panel: feed it the current selection or
-            // the sentence before the cursor.
             if (panel.liveEnabled) {
-                val text = extractText(ime, newSelStart, newSelEnd)?.first
+                val text = extractCurrent(ime, newSelStart, newSelEnd)?.text
                 if (text != null) panel.liveUpdate(text)
             }
             return
@@ -538,25 +960,29 @@ object TranslateQuickBar {
         val editorInfo = ime.currentInputEditorInfo
         if (editorInfo != null) {
             val variation = editorInfo.inputType and android.text.InputType.TYPE_MASK_VARIATION
+            val numberVariation = editorInfo.inputType and android.text.InputType.TYPE_MASK_VARIATION
             if (variation == android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD ||
                 variation == android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
-                variation == android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD) {
+                variation == android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
+                numberVariation == android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD) {
                 switcher.hideTranslateMiniBar()
                 return
             }
         }
+        val conversation = context.prefs().getBoolean("translate_conversation", false)
         pendingRunnable?.let { mainHandler.removeCallbacks(it) }
-        val runnable = Runnable { evaluate(ime, newSelStart, newSelEnd) }
+        val runnable = Runnable { evaluate(ime, newSelStart, newSelEnd, conversation) }
         pendingRunnable = runnable
-        mainHandler.postDelayed(runnable, 500)
+        mainHandler.postDelayed(runnable, if (conversation) 900 else 500)
     }
 
-    /** Returns (text, deleteLengthBeforeCursor) or null; deleteLength 0 = selection. */
-    private fun extractText(ime: LatinIME, selStart: Int, selEnd: Int): Pair<String, Int>? {
+    /** The current selection, or the sentence before the cursor (finished or
+     *  not). spanLength covers the raw span incl. trailing punctuation. */
+    private fun extractCurrent(ime: LatinIME, selStart: Int, selEnd: Int): Span? {
         val ic = ime.currentInputConnection ?: return null
         if (selStart != selEnd) {
             val selected = ic.getSelectedText(0)?.toString()
-            if (!selected.isNullOrEmpty()) return selected to 0
+            if (!selected.isNullOrEmpty()) return Span(selected, 0, "")
         }
         val before = ic.getTextBeforeCursor(1000, 0)?.toString() ?: return null
         var start = 0
@@ -567,12 +993,34 @@ object TranslateQuickBar {
                 break
             }
         }
-        val sentence = before.substring(start).trim()
+        val rawSpan = before.substring(start)
+        val sentence = rawSpan.trim()
         if (sentence.isEmpty()) return null
-        return sentence to (before.length - start)
+        return Span(sentence, before.length - start, "")
     }
 
-    private fun evaluate(ime: LatinIME, selStart: Int, selEnd: Int) {
+    /** Finished-sentence span: the sentence must end with punctuation, which
+     *  is kept aside so the replacement can re-append it. */
+    private fun extractFinished(ime: LatinIME): Span? {
+        val ic = ime.currentInputConnection ?: return null
+        val before = ic.getTextBeforeCursor(1000, 0)?.toString()
+        if (before.isNullOrEmpty() || before.last() !in ".!?؟") return null
+        val punct = before.last().toString()
+        val body = before.dropLast(1)
+        var start = 0
+        for (i in body.length - 1 downTo 0) {
+            val c = body[i]
+            if (c == '\n' || c == '.' || c == '!' || c == '?' || c == '؟') {
+                start = i + 1
+                break
+            }
+        }
+        val sentence = body.substring(start).trim()
+        if (sentence.length < 3) return null
+        return Span(sentence, before.length - start, punct)
+    }
+
+    private fun evaluate(ime: LatinIME, selStart: Int, selEnd: Int, conversation: Boolean) {
         val switcher = KeyboardSwitcher.getInstance()
         val bar = switcher.getTranslateMiniBar() ?: return
         val ic = ime.currentInputConnection
@@ -581,38 +1029,17 @@ object TranslateQuickBar {
             return
         }
         val isSelection = selStart != selEnd
-        val extracted: Pair<String, Int>?
-        if (isSelection) {
-            val selected = ic.getSelectedText(0)?.toString()
-            extracted = if (selected.isNullOrEmpty()) null else selected to 0
-        } else {
-            val before = ic.getTextBeforeCursor(1000, 0)?.toString()
-            extracted = when {
-                before.isNullOrEmpty() -> null
-                before.last() !in ".!?؟" -> null
-                else -> {
-                    val body = before.dropLast(1)
-                    var start = 0
-                    for (i in body.length - 1 downTo 0) {
-                        val c = body[i]
-                        if (c == '\n' || c == '.' || c == '!' || c == '?' || c == '؟') {
-                            start = i + 1
-                            break
-                        }
-                    }
-                    val sentence = body.substring(start).trim()
-                    if (sentence.length < 3) null
-                    else sentence to (before.length - start)
-                }
-            }
+        val span: Span? = when {
+            isSelection -> extractCurrent(ime, selStart, selEnd)
+            conversation -> extractCurrent(ime, selStart, selEnd)
+            else -> extractFinished(ime)
         }
-        if (extracted == null) {
+        if (span == null || span.text.length < 2) {
             if (switcher.isShowingTranslateMiniBar()) switcher.hideTranslateMiniBar()
             return
         }
-        val (text, deleteLength) = extracted
+        val text = span.text.take(TranslateLangs.MAX_TEXT)
         if (text == lastHandledText) return
-        if (text.length < 2 || text.length > 500) return
         val context = ime as Context
         val prefs = context.prefs()
         val (sl, tl) = TranslateLangs.resolve(prefs, text)
@@ -620,10 +1047,18 @@ object TranslateQuickBar {
         bar.onInsert = {
             val conn = ime.currentInputConnection
             if (conn != null && bar.currentResult.isNotEmpty()) {
+                // Re-read the span at tap time; only delete when the field
+                // still holds the exact text that was translated.
+                val now = if (isSelection || conversation) extractCurrent(ime, selStart, selEnd)
+                    else extractFinished(ime)
                 conn.beginBatchEdit()
-                if (deleteLength > 0) conn.deleteSurroundingText(deleteLength, 0)
-                conn.commitText(bar.currentResult, 1)
+                if (now != null && now.text == text && now.spanLength > 0)
+                    conn.deleteSurroundingText(now.spanLength, 0)
+                conn.commitText(bar.currentResult + (now?.trailingPunct ?: span.trailingPunct), 1)
                 conn.endBatchEdit()
+                TranslateHistory.add(context, TranslateHistory.Entry(text, bar.currentResult, sl, tl))
+                if (prefs.getBoolean("translate_auto_copy", true))
+                    context.copyToClipboard("translation", bar.currentResult)
             }
             lastHandledText = text
             switcher.hideTranslateMiniBar()
@@ -640,10 +1075,9 @@ object TranslateQuickBar {
                 bar.showError()
             } else {
                 bar.showResult(result)
-                TranslateHistory.add(context,
-                    TranslateHistory.Entry(text, result, sl, tl))
-                if (prefs.getBoolean("translate_auto_copy", true))
-                    context.copyToClipboard("translation", result)
+                // A shown offer counts as handled: never re-fire for it.
+                lastHandledText = text
+                TranslateUsage.bump(context, sl, tl)
             }
         }
     }

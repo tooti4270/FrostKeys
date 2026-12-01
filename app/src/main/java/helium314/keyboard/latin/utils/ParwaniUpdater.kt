@@ -33,6 +33,9 @@ object ParwaniUpdater {
     @Volatile
     private var running = false
 
+    @Volatile
+    private var downloading = false
+
     fun check(activity: Activity, manual: Boolean) {
         if (running) return
         running = true
@@ -131,7 +134,10 @@ object ParwaniUpdater {
         notes: String = "",
         forced: Boolean = false
     ) {
+        if (downloading) return
+        downloading = true
         if (Build.VERSION.SDK_INT >= 26 && !activity.packageManager.canRequestPackageInstalls()) {
+            downloading = false
             try {
                 activity.startActivity(
                     Intent(
@@ -159,6 +165,8 @@ object ParwaniUpdater {
                 val connection = URL(APK_URL).openConnection() as HttpURLConnection
                 connection.connectTimeout = 15000
                 connection.readTimeout = 60000
+                if (connection.responseCode != HttpURLConnection.HTTP_OK)
+                    throw java.io.IOException("HTTP " + connection.responseCode)
                 connection.inputStream.use { input ->
                     FileOutputStream(out).use { input.copyTo(it) }
                 }
@@ -168,6 +176,7 @@ object ParwaniUpdater {
             }
             val file = downloaded
             activity.runOnUiThread {
+                downloading = false
                 try {
                     progress.dismiss()
                 } catch (e: Exception) {

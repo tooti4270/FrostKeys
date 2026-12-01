@@ -108,7 +108,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.TOGGLE_INCOGNITO_MODE -> return settings.toggleAlwaysIncognitoMode()
             KeyCode.RESIZE_KEYBOARD -> return KeyboardSwitcher.getInstance().enterResizeMode()
-            KeyCode.ZIIPIN_DIGIT_TOGGLE -> return toggleZiipinDigits()
+            KeyCode.ZIIPIN_DIGIT_TOGGLE -> { if (!isKeyRepeat) toggleZiipinDigits(); return }
         }
         val effectiveCode = if (isKeyRepeat) primaryCode else handleDoubleTapPair(primaryCode, x, y)
         val mkv = keyboardSwitcher.mainKeyboardView
@@ -163,7 +163,10 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     // LatinIME.onCodeInput is only the suggestion-strip callback and never
     // sees keyboard letter taps.
     private fun handleDoubleTapPair(codePoint: Int, x: Int, y: Int): Int {
-        if (!Settings.getValues().mDoubleTapPair || codePoint < 0
+        // Scoped to the Arabic script block: the pairs are a Persian-layout
+        // feature, and on Latin layouts the hint letters are diacritics that
+        // must never be typed by a double-tap.
+        if (!Settings.getValues().mDoubleTapPair || codePoint !in 0x0600..0x06FF
                 || !Character.isLetter(codePoint)) {
             lastPairCode = 0
             return codePoint
@@ -191,6 +194,18 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             }
         }
         if (partner == 0) return codePoint
+        // Context check: only swap when the character actually sitting before
+        // the cursor is the first tap's letter. If the user moved the cursor
+        // (field switch, tap elsewhere) within the window, deleting would eat
+        // an unrelated character.
+        val ic = latinIME.currentInputConnection
+        if (ic != null) {
+            val before = ic.getTextBeforeCursor(1, 0)
+            if (before.isNullOrEmpty() || before[before.length - 1].code != codePoint) {
+                lastPairCode = 0
+                return codePoint
+            }
+        }
         lastPairCode = 0
         onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
         return partner

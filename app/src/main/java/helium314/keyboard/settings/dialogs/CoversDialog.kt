@@ -167,10 +167,31 @@ fun CoversDialog(onDismissRequest: () -> Unit) {
                                     else Modifier
                                 )
                                 .clickable {
+                                    // Remember the theme the user had before the
+                                    // FIRST cover, so Remove can restore it (the
+                                    // old code hard-reset to the stock theme).
+                                    val previousCover = prefs.getString(PREF_APPLIED_COVER, null)
+                                    if (previousCover == null) {
+                                        prefs.edit {
+                                            putString("cover_prev_theme_colors",
+                                                prefs.getString(Settings.PREF_THEME_COLORS, Defaults.PREF_THEME_COLORS))
+                                            putString("cover_prev_theme_colors_night",
+                                                prefs.getString(Settings.PREF_THEME_COLORS_NIGHT, Defaults.PREF_THEME_COLORS_NIGHT))
+                                        }
+                                    } else if (previousCover != cover.id) {
+                                        // Clean up the previous cover's orphaned theme.
+                                        val oldTheme = "cover_$previousCover"
+                                        prefs.edit {
+                                            remove(Settings.PREF_USER_COLORS_PREFIX + oldTheme)
+                                            remove(Settings.PREF_USER_ALL_COLORS_PREFIX + oldTheme)
+                                            remove(Settings.PREF_USER_MORE_COLORS_PREFIX + oldTheme)
+                                        }
+                                    }
                                     // background image files (day/night, portrait/landscape)
                                     for (night in listOf(false, true)) for (landscape in listOf(false, true)) {
                                         val target = Settings.getCustomBackgroundFile(ctx, night, landscape)
                                         runCatching {
+                                            target.delete()
                                             ctx.assets.open("covers/${cover.id}.jpg").use { input ->
                                                 target.outputStream().use { input.copyTo(it) }
                                             }
@@ -219,8 +240,12 @@ fun CoversDialog(onDismissRequest: () -> Unit) {
                         }
                     }
                     prefs.edit {
-                        putString(Settings.PREF_THEME_COLORS, Defaults.PREF_THEME_COLORS)
-                        putString(Settings.PREF_THEME_COLORS_NIGHT, Defaults.PREF_THEME_COLORS_NIGHT)
+                        putString(Settings.PREF_THEME_COLORS,
+                            prefs.getString("cover_prev_theme_colors", null) ?: Defaults.PREF_THEME_COLORS)
+                        putString(Settings.PREF_THEME_COLORS_NIGHT,
+                            prefs.getString("cover_prev_theme_colors_night", null) ?: Defaults.PREF_THEME_COLORS_NIGHT)
+                        remove("cover_prev_theme_colors")
+                        remove("cover_prev_theme_colors_night")
                         remove(PREF_APPLIED_COVER)
                     }
                     Settings.clearCachedBackgroundImages()

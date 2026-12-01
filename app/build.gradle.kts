@@ -74,10 +74,13 @@ android {
             storeType = "PKCS12"
         }
         create("parwani") {
-            storeFile = rootProject.file("keystore/persiankb.p12")
-            storePassword = "persiankb"
-            keyAlias = "persiankb"
-            keyPassword = "persiankb"
+            // ParWani Type release key (created 2026-12-01, replacing the
+            // compromised persiankb key). The password is never committed:
+            // CI injects it from the PARWANI_KEYSTORE_PASSWORD secret.
+            storeFile = rootProject.file("keystore/parwani-release.p12")
+            storePassword = System.getenv("PARWANI_KEYSTORE_PASSWORD")
+            keyAlias = "parwani-release"
+            keyPassword = System.getenv("PARWANI_KEYSTORE_PASSWORD")
             storeType = "PKCS12"
         }
     }

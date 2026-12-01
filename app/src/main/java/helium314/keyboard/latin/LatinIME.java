@@ -775,6 +775,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onCreate() {
         sInstance = this;
+        helium314.keyboard.latin.utils.ParwaniReleaseDefaults.applyIfNeeded(this);
         mSettings.startListener();
         KeyboardIconsSet.Companion.getInstance().loadIcons(this);
         mRichImm = RichInputMethodManager.getInstance();
@@ -1924,42 +1925,65 @@ public class LatinIME extends InputMethodService implements
             return;
         }
         String source = "";
-        boolean fromSelection = false;
-        int deleteLength = 0;
         final InputConnection inputConnection = getCurrentInputConnection();
         if (inputConnection != null) {
             final CharSequence selected = inputConnection.getSelectedText(0);
             if (selected != null && selected.length() > 0) {
                 source = selected.toString();
-                fromSelection = true;
             } else {
                 final CharSequence before = inputConnection.getTextBeforeCursor(1000, 0);
                 if (before != null) {
-                    final String all = before.toString();
-                    int start = 0;
-                    for (int i = all.length() - 1; i >= 0; i--) {
-                        final char c = all.charAt(i);
-                        if (c == '\n' || c == '.' || c == '!' || c == '?' || c == '؟') {
-                            start = i + 1;
-                            break;
-                        }
-                    }
-                    final String sentence = all.substring(start);
-                    deleteLength = sentence.length();
-                    source = sentence.trim();
+                    source = extractSentence(before.toString()).trim();
                 }
             }
         }
-        final boolean replaceSelection = fromSelection;
-        final int replaceLength = deleteLength;
+        // Insert: commit at the cursor (a live selection is replaced by the
+        // commit itself). No span is deleted, so typing on while the panel
+        // is open can never corrupt text.
         panel.setOnInsert(result -> {
             final InputConnection ic = getCurrentInputConnection();
             if (ic != null) {
-                ic.beginBatchEdit();
-                if (!replaceSelection && replaceLength > 0) {
-                    ic.deleteSurroundingText(replaceLength, 0);
-                }
                 ic.commitText(result, 1);
+                KeyboardSwitcher.getInstance().hideTranslatePanel();
+            }
+            return Unit.INSTANCE;
+        });
+        // Replace: the span is re-read at tap time and only replaced when it
+        // is still there; the sentence's trailing punctuation is preserved.
+        panel.setOnReplace(result -> {
+            final InputConnection ic = getCurrentInputConnection();
+            if (ic != null) {
+                ic.beginBatchEdit();
+                final CharSequence selectedNow = ic.getSelectedText(0);
+                if (selectedNow != null && selectedNow.length() > 0) {
+                    ic.commitText(result, 1);
+                } else {
+                    final CharSequence beforeNow = ic.getTextBeforeCursor(1000, 0);
+                    final String all = beforeNow == null ? "" : beforeNow.toString();
+                    String span = extractSentence(all);
+                    if (span.trim().isEmpty() && !all.isEmpty()) {
+                        // The sentence ends with its punctuation right at the
+                        // cursor: include that punctuation in the span.
+                        final char lastCh = all.charAt(all.length() - 1);
+                        if (lastCh == '.' || lastCh == '!' || lastCh == '?' || lastCh == '؟')
+                            span = extractSentence(all.substring(0, all.length() - 1)) + lastCh;
+                    }
+                    final String trimmed = span.trim();
+                    if (!trimmed.isEmpty()) {
+                        String punct = "";
+                        int tailEnd = span.length();
+                        while (tailEnd > 0 && Character.isWhitespace(span.charAt(tailEnd - 1))) tailEnd--;
+                        if (tailEnd > 0) {
+                            final char last = span.charAt(tailEnd - 1);
+                            if (last == '.' || last == '!' || last == '?' || last == '؟')
+                                punct = String.valueOf(last);
+                        }
+                        ic.deleteSurroundingText(span.length(), 0);
+                        ic.commitText(result + punct, 1);
+                    } else {
+                        ic.commitText(result, 1);
+                    }
+                }
                 ic.endBatchEdit();
                 KeyboardSwitcher.getInstance().hideTranslatePanel();
             }
@@ -1971,6 +1995,19 @@ public class LatinIME extends InputMethodService implements
         });
         switcher.showTranslatePanel();
         panel.translate(source);
+    }
+
+    /** The raw last-sentence span of {@code before} (not trimmed). */
+    private static String extractSentence(final String before) {
+        int start = 0;
+        for (int i = before.length() - 1; i >= 0; i--) {
+            final char c = before.charAt(i);
+            if (c == '\n' || c == '.' || c == '!' || c == '?' || c == '؟') {
+                start = i + 1;
+                break;
+            }
+        }
+        return before.substring(start);
     }
 
     // This method is public for testability of LatinIME, but also in the future it
