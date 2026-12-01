@@ -87,6 +87,11 @@ android {
 
     buildTypes {
         release {
+            // ParWani Type: the public build ships Ali's curated defaults ON
+            // (gold cover, double-tap, space-swipe language). His personal
+            // plain build passes -PcuratedDefaults=false (see
+            // build-release-plain-apk.yml) and keeps everything opt-in.
+            buildConfigField("boolean", "CURATED_DEFAULTS", (project.findProperty("curatedDefaults")?.toString() ?: "true"))
             signingConfig = signingConfigs.getByName("parwani")
             isMinifyEnabled = true
             isShrinkResources = false
@@ -100,6 +105,7 @@ android {
             isJniDebuggable = false
         }
         debug {
+            buildConfigField("boolean", "CURATED_DEFAULTS", "false")
             // "normal" debug has minify for smaller APK to fit the GitHub 25 MB limit when zipped
             // and for better performance in case users want to install a debug APK
             isMinifyEnabled = false

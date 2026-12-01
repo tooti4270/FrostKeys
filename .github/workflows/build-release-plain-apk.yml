@@ -1,0 +1,59 @@
+name: Build release APK (plain, for Ali)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v3
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew assembleRelease -PcuratedDefaults=false
+        env:
+          PARWANI_KEYSTORE_PASSWORD: ${{ secrets.PARWANI_KEYSTORE_PASSWORD }}
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Parwani-release-plain
+          path: app/build/outputs/apk/release/*.apk
+
+      # Publish to a separate fixed "release-test" release: this APK has the
+      # production applicationId (ir.keyboard.persian) and the persiankb
+      # signing, so it installs OVER the old PersianKeyboard app. It is only
+      # for install-over testing — the user rollout happens by publishing to
+      # the PersianKeyboard repo's test-build release, not from here.
+      - name: Publish APK to release-test release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: release-plain
+          name: Release plain (Ali personal)
+          body: ParWani Type PLAIN release for Ali himself — production app id and new signing key, but NO curated defaults (no gold cover, features opt-in).
+          files: app/build/outputs/apk/release/*.apk
+
+      - name: Archive reports for failed job
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: '*/build/reports'
+        if: ${{ failure() }}

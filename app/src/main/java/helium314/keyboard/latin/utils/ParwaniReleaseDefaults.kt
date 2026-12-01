@@ -14,6 +14,7 @@ package helium314.keyboard.latin.utils
 import android.content.Context
 import androidx.core.content.edit
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.settings.dialogs.COVERS
 import helium314.keyboard.settings.dialogs.PREF_APPLIED_COVER
@@ -24,6 +25,7 @@ object ParwaniReleaseDefaults {
     @JvmStatic
     fun applyIfNeeded(context: Context) {
         try {
+            if (!BuildConfig.CURATED_DEFAULTS) return
             val prefs = context.prefs()
             if (prefs.getBoolean(MARKER, false)) return
 
