@@ -41,6 +41,18 @@ private val GUIDE_SECTIONS = listOf(
     GuideSection(null, R.string.guide_s6_title, R.string.guide_s6_body),
     GuideSection(null, R.string.guide_s7_title, R.string.guide_s7_body),
     GuideSection(null, R.string.guide_s8_title, R.string.guide_s8_body),
+    GuideSection(null, R.string.guide_s9_title, R.string.guide_s9_body),
+    GuideSection(null, R.string.guide_s10_title, R.string.guide_s10_body),
+    GuideSection(null, R.string.guide_s11_title, R.string.guide_s11_body),
+    GuideSection(null, R.string.guide_s12_title, R.string.guide_s12_body),
+    GuideSection(null, R.string.guide_s13_title, R.string.guide_s13_body),
+    GuideSection(null, R.string.guide_s14_title, R.string.guide_s14_body),
+    GuideSection(null, R.string.guide_s15_title, R.string.guide_s15_body),
+    GuideSection(null, R.string.guide_s16_title, R.string.guide_s16_body),
+    GuideSection(null, R.string.guide_s17_title, R.string.guide_s17_body),
+    GuideSection(null, R.string.guide_s18_title, R.string.guide_s18_body),
+    GuideSection(null, R.string.guide_s19_title, R.string.guide_s19_body),
+    GuideSection(null, R.string.guide_s20_title, R.string.guide_s20_body),
 )
 
 /** A complete, very simple illustrated guide to every part of the app,
