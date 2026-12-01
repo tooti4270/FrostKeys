@@ -392,6 +392,8 @@
     <string name="edit_layout">برای ویرایش چیدمان بزن</string>
     <string name="settings_screen_secondary_layouts">چیدمان‌های ثانویه</string>
     <string name="layout_functional_keys">کلیدهای کاربردی</string>
+    <string name="layout_numpad_ziipin">شماره‌گیر زیپین</string>
+    <string name="layout_numpad_ziipin_fa">شماره‌گیر زیپین (ارقام فارسی)</string>
     <string name="layout_functional_keys_tablet">کلیدهای کاربردی (صفحهٔ بزرگ)</string>
     <string name="layout_functional_keys_khipro">کلیدهای عملکردی (Khipro)</string>
     <string name="layout_functional_keys_symbols">کلیدهای عملکردی (نمادها)</string>

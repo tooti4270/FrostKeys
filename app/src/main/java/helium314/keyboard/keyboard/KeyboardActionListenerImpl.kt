@@ -23,7 +23,9 @@ import helium314.keyboard.latin.common.moveStepsToCharCount
 import helium314.keyboard.latin.define.ProductionFlags
 import helium314.keyboard.latin.inputlogic.InputLogic
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.prefs
 import kotlin.math.abs
 
 class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogic) : KeyboardActionListener {
@@ -105,6 +107,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.TOGGLE_INCOGNITO_MODE -> return settings.toggleAlwaysIncognitoMode()
             KeyCode.RESIZE_KEYBOARD -> return KeyboardSwitcher.getInstance().enterResizeMode()
+            KeyCode.ZIIPIN_DIGIT_TOGGLE -> return toggleZiipinDigits()
         }
         val effectiveCode = if (isKeyRepeat) primaryCode else handleDoubleTapPair(primaryCode, x, y)
         val mkv = keyboardSwitcher.mainKeyboardView
@@ -123,6 +126,25 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
         latinIME.onEvent(event)
         metaAfterCodeInput(effectiveCode)
+    }
+
+    // Parwani: the "۱۲۳۴" key on the Ziipin-style dialer flips the numpad
+    // layout between its Latin-digit and Persian-digit variants. The key only
+    // exists in those two layouts, so whichever orientation prefs currently
+    // hold a Ziipin variant get flipped; LatinIME's preference listener
+    // reloads the keyboard with the new layout.
+    private fun toggleZiipinDigits() {
+        val prefs = latinIME.prefs()
+        val editor = prefs.edit()
+        var changed = false
+        for (type in listOf(LayoutType.NUMPAD, LayoutType.NUMPAD_LANDSCAPE)) {
+            val key = Settings.PREF_LAYOUT_PREFIX + type.name
+            when (prefs.getString(key, null)) {
+                "numpad_ziipin" -> { editor.putString(key, "numpad_ziipin_fa"); changed = true }
+                "numpad_ziipin_fa" -> { editor.putString(key, "numpad_ziipin"); changed = true }
+            }
+        }
+        if (changed) editor.apply()
     }
 
     // Ali's double-tap feature (opt-in, Settings > Advanced > "Double-tap for

@@ -605,6 +605,10 @@ language, hence "No language". -->
     <string name="settings_screen_secondary_layouts">Secondary layouts</string>
     <!-- Name for functional keys layout -->
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Functional keys</string>
+    <!-- Name for Parwani's Ziipin-style dialer numpad layout -->
+    <string name="layout_numpad_ziipin" tools:keep="@string/layout_numpad_ziipin">Ziipin dialer</string>
+    <!-- Name for Parwani's Ziipin-style dialer numpad layout, Persian digits -->
+    <string name="layout_numpad_ziipin_fa" tools:keep="@string/layout_numpad_ziipin_fa">Ziipin dialer (Persian digits)</string>
     <!-- Name for functional keys layout for tablets -->
     <string name="layout_functional_keys_tablet" tools:keep="@string/layout_functional_keys_tablet">Functional keys (large screen)</string>
     <!-- Name for special functional keys layout for Khipro -->
