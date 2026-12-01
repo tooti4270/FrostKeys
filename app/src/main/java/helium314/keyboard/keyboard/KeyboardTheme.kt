@@ -186,7 +186,9 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
             helium314.keyboard.latin.utils.Log.i("KeyboardTheme", "Active theme: colors=$themeName, style=$themeStyle, hasBorders=$hasBorders, isNight=$isNight")
 
-            return getThemeColors(themeName!!, themeStyle!!, context, prefs, isNight)
+            val colors = getThemeColors(themeName!!, themeStyle!!, context, prefs, isNight)
+            val keyTextColor = prefs.getInt(Settings.PREF_KEY_TEXT_COLOR, Defaults.PREF_KEY_TEXT_COLOR)
+            return if (keyTextColor != 0) helium314.keyboard.latin.common.KeyTextOverrideColors(colors, keyTextColor) else colors
         }
 
         private fun getThemeColors(themeName: String, themeStyle: String, context: Context, prefs: SharedPreferences, isNightParam: Boolean): Colors {

@@ -927,3 +927,15 @@ private fun createCenterCroppedDrawable(
     }
 }
 
+/** ParWani Type: delegates everything to [delegate], except the key text and
+ *  key hint text colors, which are forced to the user-chosen [textColor].
+ *  Applied in KeyboardTheme when the key_text_color pref is set, so the chosen
+ *  color sits on top of any theme or cover. */
+class KeyTextOverrideColors(private val delegate: Colors, private val textColor: Int) : Colors by delegate {
+    override fun get(color: ColorType): Int =
+        if (color == ColorType.KEY_TEXT || color == ColorType.KEY_HINT_TEXT) textColor else delegate.get(color)
+
+    override fun getPressed(color: ColorType): Int =
+        if (color == ColorType.KEY_TEXT || color == ColorType.KEY_HINT_TEXT) textColor else delegate.getPressed(color)
+}
+
