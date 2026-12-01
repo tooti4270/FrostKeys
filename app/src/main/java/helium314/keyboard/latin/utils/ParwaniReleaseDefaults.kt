@@ -21,6 +21,7 @@ import helium314.keyboard.settings.dialogs.PREF_APPLIED_COVER
 object ParwaniReleaseDefaults {
     private const val MARKER = "parwani_release_defaults_v1"
 
+    @JvmStatic
     fun applyIfNeeded(context: Context) {
         try {
             if (context.packageName.endsWith(".debug")) return
