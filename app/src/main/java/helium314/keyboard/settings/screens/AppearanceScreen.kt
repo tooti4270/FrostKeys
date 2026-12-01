@@ -60,6 +60,7 @@ fun AppearanceScreen(
     val dayNightMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
     val isFrostedActive = helium314.keyboard.latin.FrostedGlassHelper.isFrostedTheme(ctx)
     val items = listOf(
+        Settings.PREF_APP_LANGUAGE,
         R.string.settings_screen_theme,
         Settings.PREF_THEME_STYLE,
         Settings.PREF_ICON_STYLE,
@@ -113,6 +114,18 @@ fun AppearanceScreen(
 }
 
 fun createAppearanceSettings(context: Context) = listOf(
+    // Ali's request: switch the app (settings menus) language in-app,
+    // without going through the Android per-app language settings.
+    Setting(context, Settings.PREF_APP_LANGUAGE, R.string.app_language) {
+        val items = listOf(
+            stringResource(R.string.app_language_system) to "",
+            "فارسی" to "fa",
+            "English" to "en",
+        )
+        ListPreference(it, items, Defaults.PREF_APP_LANGUAGE) {
+            context.getActivity()?.recreate()
+        }
+    },
     Setting(context, Settings.PREF_THEME_STYLE, R.string.theme_style) { setting ->
         val ctx = LocalContext.current
         val prefs = ctx.prefs()

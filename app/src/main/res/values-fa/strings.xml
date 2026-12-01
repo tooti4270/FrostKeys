@@ -311,6 +311,8 @@
     <string name="remove_redundant_popups_summary">کلیدهای بازشویی که از قبل روی چیدمان پایه حضور دارند، نمایش داده نشوند</string>
     <string name="remove_panel_bottom_row">حذف ردیف پایین از همه پنل‌ها</string>
     <string name="remove_panel_bottom_row_summary">ردیف پایین در پنل‌های کلیپ‌بورد و ایموجی حذف می‌شود و یک دکمه پس‌بر شناور نمایش داده می‌شود</string>
+    <string name="app_language">زبان برنامه</string>
+    <string name="app_language_system">پیش‌فرض سیستم</string>
     <string name="double_tap_pair">دو ضربه برای حرف جفت</string>
     <string name="double_tap_pair_summary">دو بار سریع روی یک حرف بزنید تا به‌جای آن، جفتِ فشار طولانی‌اش تایپ شود (مثلاً ع → غ)</string>
     <string name="prefs_long_press_symbol_for_numpad">فشار طولانی کلید نمادها برای صفحه اعداد</string>

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
+import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
@@ -69,6 +71,13 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
     private val cachedDictionaryFile by lazy { File(this.cacheDir.path + File.separator + "temp_dict") }
     private val crashReportFiles = MutableStateFlow<List<File>>(emptyList())
     private var paused = true
+
+    // In-app language choice (Settings > Appearance > App language): wrap the
+    // base context with the chosen locale so the settings menus render in
+    // Persian or English regardless of the system / per-app language setting.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(applyAppLanguage(newBase))
+    }
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -260,3 +269,14 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
 
 // duplicate of SettingsActivity so we can launch it when the app icon is disabled in Android 9 and older
 class SettingsActivity2 : SettingsActivity()
+
+private fun applyAppLanguage(base: Context): Context {
+    val tag = DeviceProtectedUtils.getSharedPreferences(base)
+        .getString(Settings.PREF_APP_LANGUAGE, null)
+    if (tag.isNullOrEmpty()) return base
+    val locale = java.util.Locale.forLanguageTag(tag)
+    val config = Configuration(base.resources.configuration)
+    config.setLocale(locale)
+    config.setLayoutDirection(locale)
+    return base.createConfigurationContext(config)
+}
