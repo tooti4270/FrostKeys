@@ -537,7 +537,7 @@ fun SplashScreenView(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "Parwani",
+                text = "ParWani Type",
                 style = MaterialTheme.typography.displayMedium.copy(
                     fontSize = 48.sp,
                     fontWeight = FontWeight.Medium,

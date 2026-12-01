@@ -73,7 +73,7 @@ class StickerContentProvider : ContentProvider() {
                     cursor.addRow(arrayOf<Any>(
                         identifier,
                         "Parwani Pack $identifier",
-                        "Parwani",
+                        "ParWani Type",
                         "tray_icon.png",
                         "publisher@example.com",
                         "https://example.com",
@@ -109,7 +109,7 @@ class StickerContentProvider : ContentProvider() {
             cursor.addRow(arrayOf<Any>(
                 identifier,
                 "Parwani Pack $identifier",
-                "Parwani",
+                "ParWani Type",
                 "tray_icon.png",
                 "publisher@example.com",
                 "https://example.com",
