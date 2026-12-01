@@ -64,7 +64,6 @@ fun AboutScreen(
         SettingsWithoutKey.LICENSE,
         SettingsWithoutKey.GITHUB_WIKI,
         SettingsWithoutKey.GITHUB,
-        SettingsWithoutKey.DISCORD,
         SettingsWithoutKey.TELEGRAM,
         R.string.settings_category_tools,
         SettingsWithoutKey.HIDDEN_FEATURES,
@@ -182,20 +181,6 @@ fun createAboutSettings(context: Context) = listOf(
                 ctx.startActivity(intent)
             },
             icon = R.drawable.ic_settings_about_github
-        )
-    },
-    Setting(context, SettingsWithoutKey.DISCORD, R.string.join_discord_community) {
-        val ctx = LocalContext.current
-        Preference(
-            name = it.title,
-            description = it.description,
-            onClick = {
-                val intent = Intent()
-                intent.data = "https://discord.gg/fjqJHq8c9j".toUri()
-                intent.action = Intent.ACTION_VIEW
-                ctx.startActivity(intent)
-            },
-            icon = R.drawable.ic_discord
         )
     },
     Setting(context, SettingsWithoutKey.TELEGRAM, R.string.join_telegram_community) {
