@@ -26,6 +26,7 @@ import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.keyboard.KeyboardLayoutSet
 import kotlin.math.abs
 
 class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogic) : KeyboardActionListener {
@@ -131,20 +132,23 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     // Parwani: the "۱۲۳۴" key on the Ziipin-style dialer flips the numpad
     // layout between its Latin-digit and Persian-digit variants. The key only
     // exists in those two layouts, so whichever orientation prefs currently
-    // hold a Ziipin variant get flipped; LatinIME's preference listener
-    // reloads the keyboard with the new layout.
+    // resolve to a Ziipin variant get flipped. The keyboard must then be
+    // reloaded explicitly: this fork's LatinIME preference listener does not
+    // rebuild the keyboard on layout-pref changes (build #34 flipped the
+    // pref and nothing visibly happened on Ali's phone).
     private fun toggleZiipinDigits() {
         val prefs = latinIME.prefs()
-        val editor = prefs.edit()
         var changed = false
         for (type in listOf(LayoutType.NUMPAD, LayoutType.NUMPAD_LANDSCAPE)) {
-            val key = Settings.PREF_LAYOUT_PREFIX + type.name
-            when (prefs.getString(key, null)) {
-                "numpad_ziipin" -> { editor.putString(key, "numpad_ziipin_fa"); changed = true }
-                "numpad_ziipin_fa" -> { editor.putString(key, "numpad_ziipin"); changed = true }
+            when (Settings.readDefaultLayoutName(type, prefs)) {
+                "numpad_ziipin" -> { Settings.writeDefaultLayoutName("numpad_ziipin_fa", type, prefs); changed = true }
+                "numpad_ziipin_fa" -> { Settings.writeDefaultLayoutName("numpad_ziipin", type, prefs); changed = true }
             }
         }
-        if (changed) editor.apply()
+        if (changed) {
+            KeyboardLayoutSet.onKeyboardThemeChanged()
+            keyboardSwitcher.reloadKeyboard()
+        }
     }
 
     // Ali's double-tap feature (opt-in, Settings > Advanced > "Double-tap for
