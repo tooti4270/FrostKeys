@@ -119,6 +119,10 @@ object ParwaniCuratedV2 {
                 putBoolean(Settings.PREF_SHOW_SUGGESTIONS, false)
                 putString(Settings.PREF_TOOLBAR_MODE, "TOOLBAR_KEYS")
                 putBoolean(Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY, false)
+                // language changes ONLY by swiping on the space bar (Ali's order):
+                // swipe = switch language, long-press space popup off
+                putString(Settings.PREF_SPACE_HORIZONTAL_SWIPE, "SWITCH_LANGUAGE")
+                putBoolean(Settings.PREF_SPACE_TO_CHANGE_LANG, false)
                 putString(Settings.PREF_PINNED_TOOLBAR_KEYS, curatedPinnedToolbarPref())
             }
             prefs.edit { putBoolean(MARKER, true) }

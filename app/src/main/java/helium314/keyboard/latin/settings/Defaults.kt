@@ -150,7 +150,10 @@ object Defaults {
     const val PREF_SHOW_POPUP_HINTS = false
     const val PREF_SHOW_TLD_POPUP_KEYS = true
     const val PREF_MORE_POPUP_KEYS = "main"
-    const val PREF_SPACE_TO_CHANGE_LANG = true
+    // ParWani Type curated build: language changes ONLY by swiping on the space
+    // bar (Ali's order) — the long-press space language popup is off there.
+    @JvmField
+    val PREF_SPACE_TO_CHANGE_LANG = !BuildConfig.CURATED_DEFAULTS
     @JvmField
     val PREF_DOUBLE_TAP_PAIR = BuildConfig.CURATED_DEFAULTS
     const val PREF_CHECK_FOR_UPDATES = false
