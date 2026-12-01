@@ -167,6 +167,13 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
         val colors = Settings.getValues().mColors
         colors.setBackground(this, ColorType.STRIP_BACKGROUND)
+        // ParWani Type curated build (Ali's order for the gold user): the strip
+        // area is too dark — brighten its background so the toolbar keys in it
+        // stand out.
+        if (helium314.keyboard.latin.BuildConfig.CURATED_DEFAULTS) {
+            val base = colors.get(ColorType.STRIP_BACKGROUND)
+            setBackgroundColor(androidx.core.graphics.ColorUtils.blendARGB(base, android.graphics.Color.WHITE, 0.35f))
+        }
         repeat(SuggestedWords.MAX_SUGGESTIONS) {
             val word = TextView(context, null, R.attr.suggestionWordStyle)
             word.contentDescription = resources.getString(R.string.spoken_empty_suggestion)
