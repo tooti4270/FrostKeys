@@ -479,7 +479,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             ToolbarKey.ONE_HANDED -> Settings.getValues().mOneHandedModeEnabled
             ToolbarKey.SPLIT -> Settings.getValues().mIsSplitKeyboardEnabled
             ToolbarKey.AUTOCORRECT -> Settings.getValues().mAutoCorrectionEnabledPerUserSettings
-            else -> true
+            // ParWani fix: was `else -> true`, which marked EVERY pinned key (copy, cut,
+            // paste, clipboard, ...) as selected, so at night their icons were tinted with
+            // ACTION_KEY_ICON (near-black on covers) and became invisible on the dark pill.
+            else -> false
         }
     }
 
