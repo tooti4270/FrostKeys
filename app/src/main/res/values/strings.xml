@@ -77,6 +77,16 @@
     <string name="settings_category_experimental">Experimental</string>
     <!-- Settings category title for Appearance & Layout/Misc -->
     <string name="settings_category_miscellaneous">Miscellaneous</string>
+    <string name="settings_category_general">General</string>
+    <string name="settings_category_language">Language</string>
+    <string name="settings_category_swipe_actions">Swipe actions</string>
+    <string name="settings_category_typing">Typing</string>
+    <string name="settings_category_data">Data</string>
+    <string name="settings_category_size_layout">Size &amp; layout</string>
+    <string name="settings_category_font_emoji">Font &amp; emoji</string>
+    <string name="settings_category_app">App</string>
+    <string name="settings_category_links">Links &amp; community</string>
+    <string name="settings_category_tools">Tools</string>
     <!-- Option for enabling or disabling the split keyboard layout in portrait mode.-->
     <string name="enable_split_keyboard">Enable split keyboard</string>
     <!-- Option for setting distance for split keyboard in portrait mode -->

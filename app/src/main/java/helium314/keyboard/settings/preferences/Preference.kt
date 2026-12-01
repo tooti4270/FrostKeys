@@ -39,11 +39,10 @@ fun PreferenceCategory(
     modifier: Modifier = Modifier,
 ) {
     Column {
-        HorizontalDivider()
         Text(
             text = title,
-            modifier = modifier.padding(top = 12.dp, start = 16.dp, end = 8.dp, bottom = 8.dp),
-            color = MaterialTheme.colorScheme.secondary,
+            modifier = modifier.padding(top = 20.dp, start = 32.dp, end = 16.dp, bottom = 6.dp),
+            color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.titleSmall
         )
     }

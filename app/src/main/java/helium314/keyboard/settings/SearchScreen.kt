@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -32,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -126,13 +128,43 @@ fun SearchSettingsScreen(
         showBackButton = showBackButton,
         title = { Text(title, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
         content = content ?: {
-            settings.forEach {
-                if (it is Int) {
-                    PreferenceCategory(stringResource(it))
-                } else {
-                    AnimatedVisibility(visible = it != null) {
-                        if (it != null)
-                            SettingsActivity.settingsContainer[it]?.Preference()
+            // Parwani design (picked by Ali): grouped sections. Int items are
+            // section headers; each group renders inside a rounded container
+            // with dividers between its rows, so settings no longer run
+            // together in one flat, hard-to-read list.
+            val groups = mutableListOf<Pair<Int?, MutableList<Any>>>()
+            var current: MutableList<Any>? = null
+            settings.forEach { item ->
+                if (item is Int) {
+                    val list = mutableListOf<Any>()
+                    groups.add(item to list)
+                    current = list
+                } else if (item != null) {
+                    var list = current
+                    if (list == null) {
+                        list = mutableListOf()
+                        groups.add(null to list)
+                        current = list
+                    }
+                    list.add(item)
+                }
+            }
+            groups.forEach { (header, groupItems) ->
+                if (header != null) PreferenceCategory(stringResource(header))
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                ) {
+                    Column {
+                        groupItems.forEachIndexed { index, item ->
+                            SettingsActivity.settingsContainer[item]?.Preference()
+                            if (index < groupItems.lastIndex)
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                        }
                     }
                 }
             }

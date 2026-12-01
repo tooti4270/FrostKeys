@@ -54,17 +54,20 @@ fun AboutScreen(
     onClickBack: () -> Unit,
 ) {
     val items = listOf(
+        R.string.settings_category_app,
         SettingsWithoutKey.APP,
         SettingsWithoutKey.VERSION,
+        Settings.PREF_CHECK_FOR_UPDATES,
+        SettingsWithoutKey.CHECK_UPDATE,
+        R.string.settings_category_links,
         SettingsWithoutKey.PRIVACY_POLICY,
         SettingsWithoutKey.LICENSE,
-        SettingsWithoutKey.HIDDEN_FEATURES,
         SettingsWithoutKey.GITHUB_WIKI,
         SettingsWithoutKey.GITHUB,
         SettingsWithoutKey.DISCORD,
         SettingsWithoutKey.TELEGRAM,
-        Settings.PREF_CHECK_FOR_UPDATES,
-        SettingsWithoutKey.CHECK_UPDATE,
+        R.string.settings_category_tools,
+        SettingsWithoutKey.HIDDEN_FEATURES,
         SettingsWithoutKey.SAVE_LOG,
     )
     SearchSettingsScreen(

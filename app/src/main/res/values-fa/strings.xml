@@ -102,6 +102,16 @@
     <string name="settings_category_additional_keys">کلیدهای افزوده</string>
     <string name="settings_category_experimental">آزمایشی</string>
     <string name="settings_category_miscellaneous">متفرقه</string>
+    <string name="settings_category_general">عمومی</string>
+    <string name="settings_category_language">زبان</string>
+    <string name="settings_category_swipe_actions">حرکت‌های کشویی</string>
+    <string name="settings_category_typing">تایپ</string>
+    <string name="settings_category_data">داده‌ها</string>
+    <string name="settings_category_size_layout">اندازه و چیدمان</string>
+    <string name="settings_category_font_emoji">فونت و ایموجی</string>
+    <string name="settings_category_app">برنامه</string>
+    <string name="settings_category_links">پیوندها و انجمن</string>
+    <string name="settings_category_tools">ابزارها</string>
     <string name="settings_category_input">ورودی</string>
     <string name="settings_category_correction">غلط‌گیری‌ها</string>
     <string name="settings_category_suggestions">پیشنهاد‌ها</string>
