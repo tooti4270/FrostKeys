@@ -1310,4 +1310,19 @@ New dictionary:
     <string name="compat_input_mode_auto_shadow">Auto with suggestions (Experimental)</string>
     <string name="compat_input_mode_force_internal">Force internal composing</string>
     <string name="compat_input_mode_force_raw">Force composing-less (Raw commit)</string>
+    <string name="covers">Covers</string>
+    <string name="cover_remove">Remove cover (default theme)</string>
+    <string name="cover_applied">Cover applied</string>
+    <string name="cover_black_stone">Black Stone</string>
+    <string name="cover_gold_classic">Classic Gold</string>
+    <string name="cover_ios_pink">iOS Pink</string>
+    <string name="cover_black_glass">Black Theme</string>
+    <string name="cover_pink_heart">Pink Heart</string>
+    <string name="cover_space_purple">Purple Space</string>
+    <string name="cover_vintage_clock">Vintage Clock</string>
+    <string name="cover_ice_blue">Ice Blue</string>
+    <string name="cover_chick">Cute Chick</string>
+    <string name="cover_red_car">Red Car</string>
+    <string name="cover_knitted">Knitted</string>
+    <string name="cover_valentine">Valentine</string>
 </resources>

@@ -701,4 +701,19 @@
         <item>تاری اختصاصی اجباری سامسونگ</item>
         <item>جایگزین ثابت اجباری</item>
     </string-array>
+    <string name="covers">پوشش‌ها</string>
+    <string name="cover_remove">حذف پوشش (تم پیش‌فرض)</string>
+    <string name="cover_applied">پوشش اعمال شد</string>
+    <string name="cover_black_stone">سنگ سیاه</string>
+    <string name="cover_gold_classic">طلای کلاسیک</string>
+    <string name="cover_ios_pink">صورتی iOS</string>
+    <string name="cover_black_glass">تم سیاه</string>
+    <string name="cover_pink_heart">قلب صورتی</string>
+    <string name="cover_space_purple">فضای بنفش</string>
+    <string name="cover_vintage_clock">ساعت وینتیج</string>
+    <string name="cover_ice_blue">آبی یخی</string>
+    <string name="cover_chick">جوجه</string>
+    <string name="cover_red_car">ماشین قرمز</string>
+    <string name="cover_knitted">بافتنی</string>
+    <string name="cover_valentine">ولنتاین</string>
 </resources>
