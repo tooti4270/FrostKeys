@@ -81,6 +81,8 @@ object Defaults {
     // The curated (gold) build starts at 35 so the toolbar strip stands out (Ali's order).
     @JvmField
     val PREF_STRIP_BRIGHTNESS = if (BuildConfig.CURATED_DEFAULTS) 35 else 0
+    // ParWani Type: suggestion-strip glass (transparency), adjustable in Appearance; 0 = solid.
+    const val PREF_STRIP_GLASS = 0
     // ParWani Type: user-chosen key text color override; 0 = use the theme's own color.
     const val PREF_KEY_TEXT_COLOR = 0
     const val PREF_LANGUAGE_SWITCH_KEY = "internal"

@@ -19,6 +19,8 @@
     <string name="show_zwnj_key">نمایش کلید نیم‌فاصله</string>
     <string name="strip_brightness">روشنایی نوار بالا</string>
     <string name="strip_brightness_summary">روشنایی پس‌زمینهٔ نوار بالای کیبورد (جای پیشنهادها و دکمه‌های ابزار)</string>
+    <string name="strip_glass">شیشه‌ای بودن نوار بالا</string>
+    <string name="strip_glass_summary">نوار بالای کیبورد رو مثل شیشه نیمه‌شفاف می‌کنه تا پس‌زمینه از پشتش دیده بشه؛ هرچی بیشتر، شفاف‌تر</string>
     <string name="key_text_color">رنگ حروف کلیدها</string>
     <string name="key_text_color_summary">رنگ حروف و نوشته‌های کوچیک روی کلیدها؛ روی هر تم و پوششی که باشه اعمال می‌شه</string>
     <string name="show_zwnj_key_summary">کلید نیم‌فاصله کنار دکمهٔ فاصله نشون داده بشه</string>

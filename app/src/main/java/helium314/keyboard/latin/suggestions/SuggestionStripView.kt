@@ -166,15 +166,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         moreSuggestionsContainer = inflater.inflate(R.layout.more_suggestions, null)
 
         val colors = Settings.getValues().mColors
-        colors.setBackground(this, ColorType.STRIP_BACKGROUND)
-        // ParWani Type (Ali's order): the strip area can look too dark — its
-        // background brightness is adjustable in Appearance (strip_brightness,
-        // 0-100% toward white; the curated build defaults to 35).
-        val stripBrightness = Settings.getValues().mStripBrightness
-        if (stripBrightness > 0) {
-            val base = colors.get(ColorType.STRIP_BACKGROUND)
-            setBackgroundColor(androidx.core.graphics.ColorUtils.blendARGB(base, android.graphics.Color.WHITE, stripBrightness / 100f))
-        }
+        applyStripBackground(colors)
         repeat(SuggestedWords.MAX_SUGGESTIONS) {
             val word = TextView(context, null, R.attr.suggestionWordStyle)
             word.contentDescription = resources.getString(R.string.spoken_empty_suggestion)
@@ -994,8 +986,31 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         persistentToolbarKey.isVisible = key != ToolbarKey.VOICE || settingsValues.mShowsVoiceInputKey
     }
 
+    // ParWani Type (Ali's orders): the strip background honors two Appearance
+    // sliders — brightness (strip_brightness, blends toward white; the curated
+    // build defaults to 35) and glass (strip_glass, translucency so the keyboard
+    // background, e.g. a cover image, shows through the strip). The toolbar
+    // buttons keep their own solid colors, so icons stay readable at any level.
+    private fun applyStripBackground(colors: Colors) {
+        val brightness = Settings.getValues().mStripBrightness
+        val glass = Settings.getValues().mStripGlass
+        if (brightness <= 0 && glass <= 0) {
+            colors.setBackground(this, ColorType.STRIP_BACKGROUND)
+            return
+        }
+        var color = colors.get(ColorType.STRIP_BACKGROUND)
+        if (brightness > 0)
+            color = androidx.core.graphics.ColorUtils.blendARGB(color, android.graphics.Color.WHITE, brightness / 100f)
+        if (glass > 0) {
+            // glass 100 still keeps a faint tint so the strip never fully vanishes
+            val alpha = 255 - (glass * 230 / 100)
+            color = androidx.core.graphics.ColorUtils.setAlphaComponent(color, alpha)
+        }
+        setBackgroundColor(color)
+    }
+
     fun updateThemeColors(colors: Colors) {
-        colors.setBackground(this, ColorType.STRIP_BACKGROUND)
+        applyStripBackground(colors)
         findViewById<ImageButton>(R.id.access_point_trigger_btn)?.let {
             applyAlphabetIconTint(it, colors)
             applySpecialKeyCircleBackground(it, colors)

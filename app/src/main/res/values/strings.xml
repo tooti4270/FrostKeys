@@ -102,6 +102,8 @@
     <string name="show_zwnj_key">Show ZWNJ key</string>
     <string name="strip_brightness">Top strip brightness</string>
     <string name="strip_brightness_summary">Brightness of the strip above the keyboard (suggestions and toolbar area)</string>
+    <string name="strip_glass">Top strip glass effect</string>
+    <string name="strip_glass_summary">Makes the strip above the keyboard see-through like glass, so the background shows through; higher means more transparent</string>
     <string name="key_text_color">Key text color</string>
     <string name="key_text_color_summary">Color of the letters and small hints on the keys — applied over any theme or cover</string>
     <string name="show_zwnj_key_summary">Show the half-space (ZWNJ) key next to the space bar</string>

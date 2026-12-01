@@ -80,6 +80,7 @@ fun AppearanceScreen(
         SettingsWithoutKey.BACKGROUND_IMAGE_LANDSCAPE,
         Settings.PREF_KEYBOARD_CORNER_RADIUS,
         Settings.PREF_STRIP_BRIGHTNESS,
+        Settings.PREF_STRIP_GLASS,
         R.string.settings_category_size_layout,
         Settings.PREF_ENABLE_SPLIT_KEYBOARD,
         if (prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
@@ -255,6 +256,16 @@ fun createAppearanceSettings(context: Context) = listOf(
             name = setting.title,
             key = setting.key,
             default = Defaults.PREF_STRIP_BRIGHTNESS,
+            range = 0f..100f,
+            stepSize = 5,
+            description = { "$it%" }
+        ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_STRIP_GLASS, R.string.strip_glass, R.string.strip_glass_summary) { setting ->
+        SliderPreference(
+            name = setting.title,
+            key = setting.key,
+            default = Defaults.PREF_STRIP_GLASS,
             range = 0f..100f,
             stepSize = 5,
             description = { "$it%" }

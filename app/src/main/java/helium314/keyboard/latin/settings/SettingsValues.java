@@ -70,6 +70,7 @@ public class SettingsValues {
     private final boolean mShowsLanguageSwitchKey;
     public final boolean mShowZwnjKey;
     public final int mStripBrightness;
+    public final int mStripGlass;
     public final boolean mShowsNumberRow;
     public final boolean mShowsNumberRowInSymbols;
     public final boolean mLocalizedNumberRow;
@@ -211,6 +212,7 @@ public class SettingsValues {
         mShowsLanguageSwitchKey = prefs.getBoolean(Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY, Defaults.PREF_SHOW_LANGUAGE_SWITCH_KEY);
         mShowZwnjKey = prefs.getBoolean(Settings.PREF_SHOW_ZWNJ_KEY, Defaults.PREF_SHOW_ZWNJ_KEY);
         mStripBrightness = prefs.getInt(Settings.PREF_STRIP_BRIGHTNESS, Defaults.PREF_STRIP_BRIGHTNESS);
+        mStripGlass = prefs.getInt(Settings.PREF_STRIP_GLASS, Defaults.PREF_STRIP_GLASS);
         mShowsNumberRow = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW, Defaults.PREF_SHOW_NUMBER_ROW);
         mShowsNumberRowInSymbols = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS, Defaults.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS);
         mLocalizedNumberRow = SubtypeUtilsKt.getHasLocalizedNumberRow(selectedSubtype, prefs);
