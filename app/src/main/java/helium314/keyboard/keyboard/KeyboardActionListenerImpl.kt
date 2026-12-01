@@ -127,7 +127,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     // Ali's double-tap feature (opt-in, Settings > Advanced > "Double-tap for
     // paired letter"): tapping a letter twice in quick succession replaces it
-    // with its first long-press partner (e.g. tapping ع twice types غ).
+    // with the letter shown as its hint (e.g. tapping ع twice types غ).
     // Returns the code that should actually be input: the partner code when a
     // double-tap was detected (after deleting the first letter), otherwise
     // the original code. This must live here, in the real key-tap path --
@@ -140,7 +140,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             return codePoint
         }
         val now = System.currentTimeMillis()
-        val isDoubleTap = codePoint == lastPairCode && now - lastPairTimeMs < 320
+        val isDoubleTap = codePoint == lastPairCode && now - lastPairTimeMs < 400
         lastPairCode = codePoint
         lastPairTimeMs = now
         if (!isDoubleTap) return codePoint
@@ -148,10 +148,15 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         var partner = 0
         for (key in keyboard.sortedKeys) {
             if (key.code == codePoint) {
-                val popups = key.popupKeys
-                if (popups != null && popups.isNotEmpty() && popups[0].mOutputText == null
-                        && popups[0].mCode > 0 && popups[0].mCode != codePoint) {
-                    partner = popups[0].mCode
+                // The partner is the letter shown as the key's hint (e.g. غ on
+                // ع) -- the exact string the key renders, so no popup-array
+                // ordering assumptions. Build #19 scanned popupKeys[0] and
+                // silently found no partner on Ali's phone.
+                val hint = key.hintLabel
+                if (hint != null && hint.length == 1) {
+                    val hintCode = hint[0].code
+                    if (hintCode != codePoint && Character.isLetter(hintCode))
+                        partner = hintCode
                 }
                 break
             }
