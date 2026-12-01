@@ -144,6 +144,7 @@ object Defaults {
     const val PREF_SHOW_TLD_POPUP_KEYS = true
     const val PREF_MORE_POPUP_KEYS = "main"
     const val PREF_SPACE_TO_CHANGE_LANG = true
+    @JvmField
     val PREF_DOUBLE_TAP_PAIR = BuildConfig.CURATED_DEFAULTS
     const val PREF_CHECK_FOR_UPDATES = false
     const val PREF_APP_LANGUAGE = ""
