@@ -1395,4 +1395,17 @@ New dictionary:
     <string name="cover_red_car">Red Car</string>
     <string name="cover_knitted">Knitted</string>
     <string name="cover_valentine">Valentine</string>
+    <string name="cover_never_give_up">Never Give Up</string>
+    <string name="cover_bugs_red">Street Bugs</string>
+    <string name="cover_stay_focused">Stay Focused</string>
+    <string name="cover_stay_lowkey">Stay Lowkey</string>
+    <string name="cover_wolf_shadow">Shadow Wolf</string>
+    <string name="cover_ski_mask">Money Mask</string>
+    <string name="cover_white_ghost">White Ghost</string>
+    <string name="cover_blue_cat">Blue Cat</string>
+    <string name="cover_dark_clown">Dark Clown</string>
+    <string name="cover_smile_cry">Smile &amp; Cry</string>
+    <string name="cover_dark_angel">Dark Angel</string>
+    <string name="cover_goku_street">Street Goku</string>
+    <string name="cover_gojo_neon">Neon Gojo</string>
 </resources>

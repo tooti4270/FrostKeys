@@ -132,6 +132,19 @@ val COVERS = listOf(
     Cover("red_car", R.string.cover_red_car, 0xFF170D0D.toInt(), 0xFFFFE9E9.toInt(), 0xFFA08A8A.toInt(), 0xFF0F0A0A.toInt(), 0xFFD21F26.toInt(), 0xFFFFFFFF.toInt()),
     Cover("knitted", R.string.cover_knitted, 0xFFF7F2E7.toInt(), 0xFF4A4238.toInt(), 0xFF9A8F7A.toInt(), 0xFFE7DDCB.toInt(), 0xFF7FA6C9.toInt(), 0xFFFFFFFF.toInt()),
     Cover("valentine", R.string.cover_valentine, 0xFFFFF5F7.toInt(), 0xFFB3122E.toInt(), 0xFFCF7D8F.toInt(), 0xFFFFD9E2.toInt(), 0xFFE63950.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("never_give_up", R.string.cover_never_give_up, 0xD91B1B20.toInt(), 0xFFFFFFFF.toInt(), 0xFFB8B8C0.toInt(), 0xD90C0C10.toInt(), 0xFFE02020.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("bugs_red", R.string.cover_bugs_red, 0xD916161A.toInt(), 0xFFFFFFFF.toInt(), 0xFF9ED8DC.toInt(), 0xD90B0B0E.toInt(), 0xFFE0231F.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("stay_focused", R.string.cover_stay_focused, 0xD9FFFFFF.toInt(), 0xFF141414.toInt(), 0xFF6E6E6E.toInt(), 0xD9E4E4E4.toInt(), 0xFFE01A1A.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("stay_lowkey", R.string.cover_stay_lowkey, 0xD9FFFFFF.toInt(), 0xFF141414.toInt(), 0xFF707070.toInt(), 0xD9E6E6E6.toInt(), 0xFFD81F26.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("wolf_shadow", R.string.cover_wolf_shadow, 0xD90A0A0D.toInt(), 0xFFF2F2F2.toInt(), 0xFF9A9AA2.toInt(), 0xD9050508.toInt(), 0xFFC00E14.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("ski_mask", R.string.cover_ski_mask, 0xD91D1D20.toInt(), 0xFFF5F5F5.toInt(), 0xFFA5A5AD.toInt(), 0xD9111114.toInt(), 0xFFC8102E.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("white_ghost", R.string.cover_white_ghost, 0xD9F5F5F5.toInt(), 0xFF101010.toInt(), 0xFF787878.toInt(), 0xD9E1E1E1.toInt(), 0xFFE01E26.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("blue_cat", R.string.cover_blue_cat, 0xD90A1434.toInt(), 0xFFEAF6FF.toInt(), 0xFF7FC4FF.toInt(), 0xD9060D26.toInt(), 0xFF1E90FF.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("dark_clown", R.string.cover_dark_clown, 0xD9141013.toInt(), 0xFFFFFFFF.toInt(), 0xFFACACB4.toInt(), 0xD9080608.toInt(), 0xFFD20F22.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("smile_cry", R.string.cover_smile_cry, 0xD90A1022.toInt(), 0xFFF4F7FF.toInt(), 0xFF8FB4FF.toInt(), 0xD9050816.toInt(), 0xFF2456E6.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("dark_angel", R.string.cover_dark_angel, 0xD90B0E14.toInt(), 0xFFEFFAFF.toInt(), 0xFF7FE7F2.toInt(), 0xD905070C.toInt(), 0xFF17BFD6.toInt(), 0xFF052A30.toInt()),
+    Cover("goku_street", R.string.cover_goku_street, 0xD9121016.toInt(), 0xFFFFFFFF.toInt(), 0xFFCDBDFF.toInt(), 0xD907070A.toInt(), 0xFFE63A1E.toInt(), 0xFFFFFFFF.toInt()),
+    Cover("gojo_neon", R.string.cover_gojo_neon, 0xD90A0A1A.toInt(), 0xFFF2F6FF.toInt(), 0xFF7FB2FF.toInt(), 0xD9050512.toInt(), 0xFFFF2E4D.toInt(), 0xFFFFFFFF.toInt()),
 )
 
 const val PREF_APPLIED_COVER = "applied_cover"

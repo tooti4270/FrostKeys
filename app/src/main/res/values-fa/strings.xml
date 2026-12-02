@@ -819,4 +819,17 @@
     <string name="cover_red_car">ماشین قرمز</string>
     <string name="cover_knitted">بافتنی</string>
     <string name="cover_valentine">ولنتاین</string>
+    <string name="cover_never_give_up">تسلیم نشو</string>
+    <string name="cover_bugs_red">باگز خیابانی</string>
+    <string name="cover_stay_focused">تمرکز</string>
+    <string name="cover_stay_lowkey">لوکی</string>
+    <string name="cover_wolf_shadow">گرگ سایه</string>
+    <string name="cover_ski_mask">نقاب پول</string>
+    <string name="cover_white_ghost">شبح سفید</string>
+    <string name="cover_blue_cat">گربه آبی</string>
+    <string name="cover_dark_clown">دلقک تاریک</string>
+    <string name="cover_smile_cry">لبخند و گریه</string>
+    <string name="cover_dark_angel">فرشته تاریک</string>
+    <string name="cover_goku_street">گوکو خیابانی</string>
+    <string name="cover_gojo_neon">گوجو نئونی</string>
 </resources>
