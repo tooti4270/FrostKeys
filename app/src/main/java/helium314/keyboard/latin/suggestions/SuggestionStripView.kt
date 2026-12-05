@@ -535,7 +535,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         layoutDirection = newLayoutDirection
         suggestionsStrip.layoutDirection = newLayoutDirection
         suggestionsChipStrip.layoutDirection = newLayoutDirection
-        pinnedKeys.layoutDirection = newLayoutDirection
+        // ParWani: pinned toolbar keys never mirror with the language direction,
+        // so a pinned key (e.g. clipboard) stays on the same side in Persian and English.
+        pinnedKeys.layoutDirection = LAYOUT_DIRECTION_LTR
     }
 
     fun setToolbarVisibility(toolbarVisible: Boolean) {
